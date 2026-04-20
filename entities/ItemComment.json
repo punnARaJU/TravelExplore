@@ -1,0 +1,42 @@
+{
+  "name": "ItemComment",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string"
+    },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "packing",
+        "expense",
+        "stop"
+      ],
+      "description": "Type of item being commented on"
+    },
+    "item_id": {
+      "type": "string",
+      "description": "ID of the item"
+    },
+    "item_name": {
+      "type": "string",
+      "description": "Display name of the item"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "journey_id",
+    "item_type",
+    "item_id",
+    "user_email",
+    "text"
+  ]
+}

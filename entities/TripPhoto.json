@@ -1,0 +1,47 @@
+{
+  "name": "TripPhoto",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "Reference to the journey"
+    },
+    "photo_url": {
+      "type": "string",
+      "description": "Uploaded photo URL"
+    },
+    "caption": {
+      "type": "string",
+      "description": "Photo caption"
+    },
+    "linked_stop_id": {
+      "type": "string",
+      "description": "Optional: linked stopping point ID"
+    },
+    "linked_accommodation_id": {
+      "type": "string",
+      "description": "Optional: linked accommodation booking ID"
+    },
+    "taken_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the photo was taken"
+    },
+    "uploader_email": {
+      "type": "string",
+      "description": "Email of the traveler who uploaded"
+    },
+    "uploader_name": {
+      "type": "string",
+      "description": "Name of the traveler who uploaded"
+    },
+    "auto_tagged_location": {
+      "type": "string",
+      "description": "Auto-detected location name from GPS"
+    }
+  },
+  "required": [
+    "journey_id",
+    "photo_url"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "name": "PackingItem",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "Reference to the journey"
+    },
+    "item_name": {
+      "type": "string",
+      "description": "Name of the item"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "clothing",
+        "toiletries",
+        "electronics",
+        "documents",
+        "medicines",
+        "accessories",
+        "food",
+        "sports",
+        "baby",
+        "other"
+      ],
+      "default": "other",
+      "description": "Item category"
+    },
+    "quantity": {
+      "type": "number",
+      "default": 1,
+      "description": "Quantity of items"
+    },
+    "assigned_to_traveler_id": {
+      "type": "string",
+      "description": "ID of the traveler this item is assigned to"
+    },
+    "is_packed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the item has been packed"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "essential",
+        "important",
+        "optional"
+      ],
+      "default": "important",
+      "description": "Item priority"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes about the item"
+    }
+  },
+  "required": [
+    "journey_id",
+    "item_name",
+    "category"
+  ]
+}

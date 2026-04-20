@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title>Travel Explore v2</title>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#0f766e" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)" />
+  <path d="M30 84c10-20 23-33 39-38 9-3 20-4 29-2-11 6-20 15-26 27-6 11-15 20-28 26-6 3-12 4-18 4 2-6 3-11 4-17Z" fill="#fff" opacity=".92" />
+  <circle cx="90" cy="38" r="12" fill="#fef3c7" />
+</svg>

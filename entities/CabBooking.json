@@ -1,0 +1,89 @@
+{
+  "name": "CabBooking",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "Reference to the journey"
+    },
+    "pickup_location": {
+      "type": "string",
+      "description": "Pickup location"
+    },
+    "dropoff_location": {
+      "type": "string",
+      "description": "Drop-off location"
+    },
+    "pickup_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Pickup date and time"
+    },
+    "cab_type": {
+      "type": "string",
+      "enum": [
+        "economy",
+        "standard",
+        "premium",
+        "suv",
+        "shared"
+      ],
+      "default": "economy",
+      "description": "Type of cab"
+    },
+    "passengers": {
+      "type": "number",
+      "default": 1,
+      "description": "Number of passengers"
+    },
+    "estimated_cost": {
+      "type": "number",
+      "description": "Estimated cost"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "EUR",
+        "GBP",
+        "INR",
+        "JPY",
+        "AUD",
+        "CAD",
+        "CHF",
+        "SGD",
+        "AED"
+      ],
+      "default": "USD"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "confirmed",
+        "completed",
+        "cancelled"
+      ],
+      "default": "pending"
+    },
+    "provider": {
+      "type": "string",
+      "description": "Cab service provider (optional)"
+    },
+    "booking_reference": {
+      "type": "string",
+      "description": "External booking reference number"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    }
+  },
+  "required": [
+    "journey_id",
+    "pickup_location",
+    "dropoff_location",
+    "pickup_date",
+    "cab_type"
+  ]
+}

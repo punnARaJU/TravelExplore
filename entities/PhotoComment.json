@@ -1,0 +1,23 @@
+{
+  "name": "PhotoComment",
+  "type": "object",
+  "properties": {
+    "photo_id": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "photo_id",
+    "user_email",
+    "text"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "StoppingPoint",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "Reference to the journey"
+    },
+    "location_name": {
+      "type": "string",
+      "description": "Name of the stopping location"
+    },
+    "arrival_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Arrival time at this stop"
+    },
+    "departure_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Departure time from this stop"
+    },
+    "purpose": {
+      "type": "string",
+      "description": "Purpose of the stop"
+    },
+    "order": {
+      "type": "number",
+      "description": "Order of the stop in the journey"
+    }
+  },
+  "required": [
+    "journey_id",
+    "location_name"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "ItineraryProposal",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "description": "Short proposal title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed proposal"
+    },
+    "proposed_by_email": {
+      "type": "string"
+    },
+    "proposed_by_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "approved",
+        "rejected"
+      ],
+      "default": "open"
+    },
+    "votes_for": {
+      "type": "number",
+      "default": 0
+    },
+    "votes_against": {
+      "type": "number",
+      "default": 0
+    },
+    "voter_emails": {
+      "type": "string",
+      "description": "Comma-separated emails who voted"
+    }
+  },
+  "required": [
+    "journey_id",
+    "title",
+    "proposed_by_email"
+  ]
+}

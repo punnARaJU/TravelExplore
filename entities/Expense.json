@@ -1,0 +1,60 @@
+{
+  "name": "Expense",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "Reference to the journey"
+    },
+    "description": {
+      "type": "string",
+      "description": "Expense description"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Expense amount"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "EUR",
+        "GBP",
+        "INR",
+        "JPY",
+        "AUD",
+        "CAD",
+        "CHF",
+        "SGD",
+        "AED"
+      ],
+      "default": "USD",
+      "description": "Currency of the expense"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "flights",
+        "accommodation",
+        "food",
+        "activities",
+        "transport",
+        "shopping",
+        "health",
+        "other"
+      ],
+      "default": "other",
+      "description": "Expense category"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of expense"
+    }
+  },
+  "required": [
+    "journey_id",
+    "amount",
+    "category"
+  ]
+}

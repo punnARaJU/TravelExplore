@@ -1,0 +1,116 @@
+{
+  "name": "AccommodationBooking",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "Reference to the journey"
+    },
+    "property_name": {
+      "type": "string",
+      "description": "Hotel/property name"
+    },
+    "location": {
+      "type": "string",
+      "description": "Location/address"
+    },
+    "check_in": {
+      "type": "string",
+      "format": "date",
+      "description": "Check-in date"
+    },
+    "check_out": {
+      "type": "string",
+      "format": "date",
+      "description": "Check-out date"
+    },
+    "accommodation_type": {
+      "type": "string",
+      "enum": [
+        "budget_hotel",
+        "standard_hotel",
+        "luxury_hotel",
+        "hostel",
+        "guest_house",
+        "apartment",
+        "resort"
+      ],
+      "default": "budget_hotel",
+      "description": "Type of accommodation"
+    },
+    "room_type": {
+      "type": "string",
+      "enum": [
+        "single",
+        "double",
+        "twin",
+        "suite",
+        "dormitory"
+      ],
+      "default": "double"
+    },
+    "guests": {
+      "type": "number",
+      "default": 1,
+      "description": "Number of guests"
+    },
+    "price_per_night": {
+      "type": "number",
+      "description": "Price per night"
+    },
+    "total_cost": {
+      "type": "number",
+      "description": "Total cost"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "EUR",
+        "GBP",
+        "INR",
+        "JPY",
+        "AUD",
+        "CAD",
+        "CHF",
+        "SGD",
+        "AED"
+      ],
+      "default": "USD"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "confirmed",
+        "checked_in",
+        "checked_out",
+        "cancelled"
+      ],
+      "default": "pending"
+    },
+    "booking_reference": {
+      "type": "string",
+      "description": "Booking confirmation number"
+    },
+    "amenities": {
+      "type": "string",
+      "description": "Available amenities (comma-separated)"
+    },
+    "contact_phone": {
+      "type": "string",
+      "description": "Property contact number"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    }
+  },
+  "required": [
+    "journey_id",
+    "property_name",
+    "location",
+    "check_in",
+    "check_out"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "JourneyMessage",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "message",
+        "update",
+        "alert"
+      ],
+      "default": "message"
+    }
+  },
+  "required": [
+    "journey_id",
+    "user_email",
+    "text"
+  ]
+}

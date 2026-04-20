@@ -1,0 +1,19 @@
+{
+  "name": "PhotoLike",
+  "type": "object",
+  "properties": {
+    "photo_id": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "photo_id",
+    "user_email"
+  ]
+}

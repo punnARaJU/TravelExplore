@@ -1,0 +1,75 @@
+{
+  "name": "Journey",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Journey title/name"
+    },
+    "starting_point": {
+      "type": "string",
+      "description": "Starting location"
+    },
+    "starting_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Journey start date and time"
+    },
+    "destination": {
+      "type": "string",
+      "description": "Final destination"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ],
+      "default": "planned"
+    },
+    "transport_mode": {
+      "type": "string",
+      "enum": [
+        "car",
+        "bus",
+        "train",
+        "flight",
+        "bike",
+        "other"
+      ],
+      "description": "Mode of transportation"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "budget": {
+      "type": "number",
+      "description": "Total budget for the journey"
+    },
+    "budget_currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "EUR",
+        "GBP",
+        "INR",
+        "JPY",
+        "AUD",
+        "CAD",
+        "CHF",
+        "SGD",
+        "AED"
+      ],
+      "default": "USD",
+      "description": "Currency for the budget"
+    }
+  },
+  "required": [
+    "title",
+    "starting_point",
+    "destination"
+  ]
+}

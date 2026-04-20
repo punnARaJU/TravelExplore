@@ -1,0 +1,43 @@
+{
+  "name": "NotificationPreference",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "Journey this preference applies to (empty = all journeys)"
+    },
+    "notify_before_minutes": {
+      "type": "number",
+      "enum": [
+        30,
+        60,
+        120,
+        360,
+        1440,
+        2880
+      ],
+      "default": 1440,
+      "description": "Minutes before departure to notify"
+    },
+    "notify_departure": {
+      "type": "boolean",
+      "default": true,
+      "description": "Notify before journey departure"
+    },
+    "notify_stops": {
+      "type": "boolean",
+      "default": false,
+      "description": "Notify before each stop"
+    },
+    "notify_budget": {
+      "type": "boolean",
+      "default": true,
+      "description": "Notify when budget reaches 80% or exceeds limit"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": []
+}

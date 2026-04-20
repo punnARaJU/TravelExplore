@@ -1,0 +1,64 @@
+{
+  "name": "Traveler",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "Reference to the journey"
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Traveler's full legal name"
+    },
+    "age": {
+      "type": "number",
+      "description": "Traveler's age"
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "male",
+        "female",
+        "other"
+      ],
+      "description": "Gender"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone number"
+    },
+    "id_type": {
+      "type": "string",
+      "enum": [
+        "passport",
+        "drivers_license",
+        "national_id",
+        "aadhar"
+      ],
+      "description": "Type of ID document"
+    },
+    "id_number": {
+      "type": "string",
+      "description": "ID document number"
+    },
+    "id_proof_url": {
+      "type": "string",
+      "description": "Uploaded ID proof image URL"
+    },
+    "emergency_contact": {
+      "type": "string",
+      "description": "Emergency contact number"
+    },
+    "is_primary": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this the primary traveler/organizer"
+    }
+  },
+  "required": [
+    "journey_id",
+    "full_name",
+    "id_type",
+    "id_number"
+  ]
+}

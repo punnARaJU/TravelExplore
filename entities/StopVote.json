@@ -1,0 +1,38 @@
+{
+  "name": "StopVote",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string"
+    },
+    "stop_name": {
+      "type": "string",
+      "description": "Proposed or existing stop name"
+    },
+    "vote": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no",
+        "maybe"
+      ],
+      "default": "yes"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "comment": {
+      "type": "string",
+      "description": "Optional comment with vote"
+    }
+  },
+  "required": [
+    "journey_id",
+    "stop_name",
+    "vote",
+    "user_email"
+  ]
+}
