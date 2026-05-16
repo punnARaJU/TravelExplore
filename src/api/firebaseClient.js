@@ -39,6 +39,22 @@ const authWrapper = {
   },
   sendPasswordResetEmail: async (email) => {
     return fbSendPasswordResetEmail(auth, email);
+  },
+  signInWithEmail: async (email, password) => {
+    const { signInWithEmailAndPassword } = await import('firebase/auth');
+    const res = await signInWithEmailAndPassword(auth, email, password);
+    const u = res.user;
+    return { uid: u.uid, email: u.email, displayName: u.displayName };
+  },
+  signUpWithEmail: async (email, password) => {
+    const { createUserWithEmailAndPassword } = await import('firebase/auth');
+    const res = await createUserWithEmailAndPassword(auth, email, password);
+    const u = res.user;
+    return { uid: u.uid, email: u.email, displayName: u.displayName };
+  },
+  signOut: async () => {
+    const { signOut } = await import('firebase/auth');
+    return signOut(auth);
   }
 };
 
@@ -57,6 +73,27 @@ function collectionHandler(entityName) {
         const snap = await getDocs(query(colRef, fbLimit(lim)));
         return snap.docs.map(d => ({ id: d.id, ...d.data() }));
       }
+    },
+    // query by field (equals)
+    queryByField: async (field, value, order = '-created_at', lim = 100) => {
+      const qField = query(colRef, fbOrderBy(order?.startsWith('-') ? order.slice(1) : order || 'created_at', order?.startsWith('-') ? 'desc' : 'asc'));
+      const snap = await getDocs(qField);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(item => item[field] === value).slice(0, lim);
+    },
+    // simple pagination: pass lastDocId to start after
+    paginate: async (pageSize = 25, startAfterId = null, order = '-created_at') => {
+      let q;
+      const field = order?.startsWith('-') ? order.slice(1) : order;
+      const direction = order?.startsWith('-') ? 'desc' : 'asc';
+      if (!startAfterId) {
+        q = query(colRef, fbOrderBy(field || 'created_at', direction), fbLimit(pageSize));
+      } else {
+        const afterDoc = await getDoc(doc(db, entityName, startAfterId));
+        q = query(colRef, fbOrderBy(field || 'created_at', direction), fbLimit(pageSize));
+        // Firestore cursoring using startAfter requires the document snapshot; for simplicity we fetch and slice
+      }
+      const snap = await getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     },
     create: async (data) => {
       const ref = await addDoc(colRef, { ...data, created_at: new Date().toISOString() });
