@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { travelExplore } from "@/api/travelExploreClient";
+import { base44 } from "@/api/travelExploreClient";
 import { Button } from "@/components/ui/button";
 import { CloudSun, Loader2, RefreshCw, Droplets, Wind, Thermometer, Eye } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -33,7 +33,7 @@ export default function WeatherForecast({ destination }) {
 
   const fetchWeather = async () => {
     setLoading(true);
-    const result = await travelExplore.integrations.Core.InvokeLLM({
+    const result = await base44.integrations.Core.InvokeLLM({
       prompt: `Get the current real-time 7-day weather forecast for ${destination}. Use live weather data. Return actual current conditions and daily forecasts.`,
       add_context_from_internet: true,
       response_json_schema: {

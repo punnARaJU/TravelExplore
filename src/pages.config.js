@@ -51,6 +51,7 @@ import Home from './pages/Home';
 import JourneyDetails from './pages/JourneyDetails';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
+import MapExplorer from './pages/MapExplorer';
 import __Layout from './Layout.jsx';
 
 
@@ -59,6 +60,7 @@ export const PAGES = {
     "JourneyDetails": JourneyDetails,
     "Profile": Profile,
     "Settings": Settings,
+    "MapExplorer": MapExplorer,
 }
 
 export const pagesConfig = {

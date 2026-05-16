@@ -53,6 +53,11 @@
       "type": "boolean",
       "default": false,
       "description": "Is this the primary traveler/organizer"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional information about the traveler"
     }
   },
   "required": [
@@ -60,5 +65,44 @@
     "full_name",
     "id_type",
     "id_number"
-  ]
+  ],
+  "rls": {
+    "create": null,
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
 }

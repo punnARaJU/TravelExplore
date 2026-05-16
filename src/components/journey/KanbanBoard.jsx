@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { travelExplore } from "@/api/travelExploreClient";
+import { base44 } from "@/api/travelExploreClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Button } from "@/components/ui/button";
@@ -9,30 +9,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { LayoutGrid, Plus, Trash2, User, CalendarDays, GripVertical } from "lucide-react";
+import { LayoutGrid, Plus, Trash2, User, Calendar, GripVertical } from "lucide-react";
 import { format, parseISO, isPast } from "date-fns";
 
 const COLUMNS = [
-  { id: "todo", label: "To do", tone: "bg-slate-100 dark:bg-slate-900/50", header: "text-slate-700 dark:text-slate-200" },
-  { id: "in_progress", label: "In progress", tone: "bg-amber-50 dark:bg-amber-500/10", header: "text-amber-800 dark:text-amber-200" },
-  { id: "done", label: "Done", tone: "bg-emerald-50 dark:bg-emerald-500/10", header: "text-emerald-800 dark:text-emerald-200" }
+  { id: "todo", label: "To Do", color: "bg-slate-100 dark:bg-slate-800", headerColor: "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200", dot: "bg-slate-400" },
+  { id: "in_progress", label: "In Progress", color: "bg-amber-50 dark:bg-amber-900/20", headerColor: "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300", dot: "bg-amber-400" },
+  { id: "done", label: "Done", color: "bg-emerald-50 dark:bg-emerald-900/20", headerColor: "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300", dot: "bg-emerald-500" },
 ];
 
 const PRIORITY_STYLES = {
-  high: { label: "High", color: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-200" },
-  medium: { label: "Medium", color: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200" },
-  low: { label: "Low", color: "bg-slate-100 text-slate-600 dark:bg-slate-500/15 dark:text-slate-200" }
+  high: { label: "High", color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300" },
+  medium: { label: "Medium", color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" },
+  low: { label: "Low", color: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300" },
 };
 
 const QUICK_TASKS = [
-  "Book flights",
-  "Book hotel",
-  "Buy travel insurance",
-  "Pack luggage",
-  "Currency exchange",
-  "Arrange cab",
-  "Get visa",
-  "Download offline maps"
+  "Book flights ✈️", "Book hotel 🏨", "Buy travel insurance 🛡️",
+  "Pack luggage 🧳", "Currency exchange 💱", "Buy souvenirs 🎁",
+  "Arrange cab 🚕", "Get visa 📋", "Download offline maps 🗺️"
 ];
 
 export default function KanbanBoard({ journeyId, travelers = [] }) {
@@ -43,36 +38,36 @@ export default function KanbanBoard({ journeyId, travelers = [] }) {
 
   const { data: cards = [] } = useQuery({
     queryKey: ['kanbanCards', journeyId],
-    queryFn: () => travelExplore.entities.KanbanCard.filter({ journey_id: journeyId }),
+    queryFn: () => base44.entities.KanbanCard.filter({ journey_id: journeyId }),
     enabled: !!journeyId
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => travelExplore.entities.KanbanCard.create({ ...data, journey_id: journeyId }),
+    mutationFn: (data) => base44.entities.KanbanCard.create({ ...data, journey_id: journeyId }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['kanbanCards', journeyId] }); setShowForm(false); resetForm(); }
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, ...data }) => travelExplore.entities.KanbanCard.update(id, data),
+    mutationFn: ({ id, ...data }) => base44.entities.KanbanCard.update(id, data),
     onMutate: async ({ id, ...data }) => {
       await queryClient.cancelQueries({ queryKey: ['kanbanCards', journeyId] });
       const prev = queryClient.getQueryData(['kanbanCards', journeyId]);
-      queryClient.setQueryData(['kanbanCards', journeyId], (old) => (old || []).map((card) => card.id === id ? { ...card, ...data } : card));
+      queryClient.setQueryData(['kanbanCards', journeyId], old => (old || []).map(c => c.id === id ? { ...c, ...data } : c));
       return { prev };
     },
-    onError: (_error, _vars, ctx) => queryClient.setQueryData(['kanbanCards', journeyId], ctx?.prev),
+    onError: (_e, _v, ctx) => queryClient.setQueryData(['kanbanCards', journeyId], ctx.prev),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['kanbanCards', journeyId] })
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => travelExplore.entities.KanbanCard.delete(id),
+    mutationFn: (id) => base44.entities.KanbanCard.delete(id),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['kanbanCards', journeyId] });
       const prev = queryClient.getQueryData(['kanbanCards', journeyId]);
-      queryClient.setQueryData(['kanbanCards', journeyId], (old) => (old || []).filter((card) => card.id !== id));
+      queryClient.setQueryData(['kanbanCards', journeyId], old => (old || []).filter(c => c.id !== id));
       return { prev };
     },
-    onError: (_error, _vars, ctx) => queryClient.setQueryData(['kanbanCards', journeyId], ctx?.prev),
+    onError: (_e, _v, ctx) => queryClient.setQueryData(['kanbanCards', journeyId], ctx.prev),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['kanbanCards', journeyId] })
   });
 
@@ -85,9 +80,9 @@ export default function KanbanBoard({ journeyId, travelers = [] }) {
     updateMutation.mutate({ id: draggableId, status: destination.droppableId });
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const traveler = travelers.find((item) => item.id === newCard.assigned_to_traveler_id);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const traveler = travelers.find(t => t.id === newCard.assigned_to_traveler_id);
     const data = { ...newCard, assigned_to_name: traveler?.full_name || '' };
     if (editCard) {
       updateMutation.mutate({ id: editCard.id, ...data });
@@ -100,32 +95,46 @@ export default function KanbanBoard({ journeyId, travelers = [] }) {
   };
 
   const openEdit = (card) => {
-    setNewCard({ title: card.title, description: card.description || '', status: card.status, priority: card.priority || 'medium', assigned_to_traveler_id: card.assigned_to_traveler_id || '', due_date: card.due_date || '' });
+    setNewCard({
+      title: card.title, description: card.description || '', status: card.status,
+      priority: card.priority || 'medium', assigned_to_traveler_id: card.assigned_to_traveler_id || '', due_date: card.due_date || ''
+    });
     setEditCard(card);
     setShowForm(true);
   };
 
-  const getColumnCards = (columnId) => cards.filter((card) => card.status === columnId);
+  const getColumnCards = (colId) => cards.filter(c => c.status === colId);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <div className="v2-chip mb-3 w-fit"><LayoutGrid className="h-3.5 w-3.5" />Execution board</div>
-          <h3 className="text-2xl font-semibold text-slate-900 dark:text-white">Planning board</h3>
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+            <LayoutGrid className="h-5 w-5 text-emerald-600" />
+            Planning Board
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {cards.filter(c => c.status === 'done').length}/{cards.length} tasks done
+          </p>
         </div>
-        <Button onClick={() => { setEditCard(null); resetForm(); setShowForm(true); }} size="sm" className="rounded-2xl bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">
-          <Plus className="mr-2 h-4 w-4" />
-          Add task
+        <Button onClick={() => { setEditCard(null); resetForm(); setShowForm(true); }} size="sm" className="bg-emerald-600 hover:bg-emerald-700">
+          <Plus className="h-4 w-4 mr-1" />
+          Add Task
         </Button>
       </div>
 
+      {/* Quick Add Chips */}
       {cards.length === 0 && (
-        <div className="space-y-3">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Quick start with common travel tasks:</p>
+        <div className="space-y-2">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Quick add common tasks:</p>
           <div className="flex flex-wrap gap-2">
-            {QUICK_TASKS.map((task) => (
-              <button key={task} onClick={() => createMutation.mutate({ journey_id: journeyId, title: task, status: 'todo', priority: 'medium' })} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-300 dark:hover:border-teal-500/30 dark:hover:bg-teal-500/10 dark:hover:text-teal-200">
+            {QUICK_TASKS.map(task => (
+              <button
+                key={task}
+                onClick={() => createMutation.mutate({ journey_id: journeyId, title: task, status: 'todo', priority: 'medium' })}
+                className="text-xs px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
+              >
                 {task}
               </button>
             ))}
@@ -133,37 +142,75 @@ export default function KanbanBoard({ journeyId, travelers = [] }) {
         </div>
       )}
 
+      {/* Kanban Board */}
       <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {COLUMNS.map((column) => {
-            const columnCards = getColumnCards(column.id);
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {COLUMNS.map(col => {
+            const colCards = getColumnCards(col.id);
             return (
-              <div key={column.id} className={`rounded-[26px] p-3 ${column.tone}`}>
-                <div className="mb-3 flex items-center justify-between rounded-[18px] border border-white/40 bg-white/75 px-3 py-2 backdrop-blur dark:border-white/10 dark:bg-slate-950/35">
-                  <span className={`text-sm font-semibold ${column.header}`}>{column.label}</span>
-                  <Badge variant="outline" className="rounded-full">{columnCards.length}</Badge>
+              <div key={col.id} className={`rounded-xl ${col.color} p-3 min-h-[200px]`}>
+                {/* Column Header */}
+                <div className={`flex items-center justify-between px-3 py-2 rounded-lg mb-3 ${col.headerColor}`}>
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${col.dot}`} />
+                    <span className="text-sm font-semibold">{col.label}</span>
+                  </div>
+                  <Badge variant="outline" className="text-xs h-5 px-1.5">
+                    {colCards.length}
+                  </Badge>
                 </div>
-                <Droppable droppableId={column.id}>
+
+                <Droppable droppableId={col.id}>
                   {(provided, snapshot) => (
-                    <div ref={provided.innerRef} {...provided.droppableProps} className={`min-h-[120px] space-y-3 rounded-[20px] transition-colors ${snapshot.isDraggingOver ? 'bg-white/45 dark:bg-white/5' : ''}`}>
-                      {columnCards.map((card, index) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      className={`space-y-2 min-h-[80px] rounded-lg transition-colors ${snapshot.isDraggingOver ? 'bg-white/50 dark:bg-white/5' : ''}`}
+                    >
+                      {colCards.map((card, index) => (
                         <Draggable key={card.id} draggableId={card.id} index={index}>
-                          {(dragProvided, dragSnapshot) => (
-                            <div ref={dragProvided.innerRef} {...dragProvided.draggableProps} className={`group cursor-pointer rounded-[22px] border border-slate-200/70 bg-white/80 p-4 backdrop-blur transition ${dragSnapshot.isDragging ? 'ring-2 ring-teal-300 shadow-lg' : 'hover:shadow-md'} dark:border-white/10 dark:bg-slate-950/45`} onClick={() => openEdit(card)}>
-                              <div className="flex items-start gap-3">
-                                <div {...dragProvided.dragHandleProps} className="mt-0.5 cursor-grab text-slate-300 active:cursor-grabbing dark:text-slate-600" onClick={(event) => event.stopPropagation()}>
+                          {(provided, snapshot) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              className={`bg-white dark:bg-slate-800 rounded-xl p-3 shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer group transition-shadow ${snapshot.isDragging ? 'shadow-lg ring-2 ring-emerald-300' : 'hover:shadow-md'}`}
+                              onClick={() => openEdit(card)}
+                            >
+                              <div className="flex items-start gap-2">
+                                <div {...provided.dragHandleProps} className="mt-0.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 cursor-grab active:cursor-grabbing" onClick={e => e.stopPropagation()}>
                                   <GripVertical className="h-4 w-4" />
                                 </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className={`text-sm font-semibold leading-tight text-slate-900 dark:text-white ${card.status === 'done' ? 'line-through opacity-60' : ''}`}>{card.title}</p>
-                                  {card.description && <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{card.description}</p>}
-                                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                                    {card.priority && <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${PRIORITY_STYLES[card.priority]?.color}`}>{PRIORITY_STYLES[card.priority]?.label}</span>}
-                                    {card.assigned_to_name && <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"><User className="h-3 w-3" />{card.assigned_to_name}</span>}
-                                    {card.due_date && <span className={`flex items-center gap-1 text-xs ${isPast(parseISO(card.due_date)) && card.status !== 'done' ? 'text-red-500' : 'text-slate-500 dark:text-slate-400'}`}><CalendarDays className="h-3 w-3" />{format(parseISO(card.due_date), 'MMM d')}</span>}
+                                <div className="flex-1 min-w-0">
+                                  <p className={`text-sm font-medium text-slate-800 dark:text-white leading-tight ${card.status === 'done' ? 'line-through opacity-60' : ''}`}>
+                                    {card.title}
+                                  </p>
+                                  {card.description && (
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{card.description}</p>
+                                  )}
+                                  <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                                    {card.priority && (
+                                      <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${PRIORITY_STYLES[card.priority]?.color}`}>
+                                        {PRIORITY_STYLES[card.priority]?.label}
+                                      </span>
+                                    )}
+                                    {card.assigned_to_name && (
+                                      <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                                        <User className="h-3 w-3" />
+                                        {card.assigned_to_name}
+                                      </span>
+                                    )}
+                                    {card.due_date && (
+                                      <span className={`text-xs flex items-center gap-1 ${isPast(parseISO(card.due_date)) && card.status !== 'done' ? 'text-red-500' : 'text-slate-500 dark:text-slate-400'}`}>
+                                        <Calendar className="h-3 w-3" />
+                                        {format(parseISO(card.due_date), 'MMM d')}
+                                      </span>
+                                    )}
                                   </div>
                                 </div>
-                                <button className="rounded-full p-1 text-slate-300 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover:opacity-100 dark:hover:bg-red-500/10" onClick={(event) => { event.stopPropagation(); deleteMutation.mutate(card.id); }}>
+                                <button
+                                  className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-300 dark:text-slate-600 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all shrink-0"
+                                  onClick={e => { e.stopPropagation(); deleteMutation.mutate(card.id); }}
+                                >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
@@ -172,7 +219,12 @@ export default function KanbanBoard({ journeyId, travelers = [] }) {
                         </Draggable>
                       ))}
                       {provided.placeholder}
-                      <button onClick={() => { setEditCard(null); resetForm(); setNewCard((prev) => ({ ...prev, status: column.id })); setShowForm(true); }} className="flex w-full items-center gap-2 rounded-[18px] border border-dashed border-slate-300/70 px-3 py-3 text-xs font-medium text-slate-500 transition hover:border-teal-300 hover:bg-white/50 hover:text-teal-700 dark:border-white/10 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-teal-200">
+
+                      {/* Add button per column */}
+                      <button
+                        onClick={() => { setEditCard(null); resetForm(); setNewCard(p => ({ ...p, status: col.id })); setShowForm(true); }}
+                        className="w-full flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 py-2 px-2 rounded-lg hover:bg-white/50 dark:hover:bg-white/5 transition-colors"
+                      >
                         <Plus className="h-3.5 w-3.5" />
                         Add card
                       </button>
@@ -185,30 +237,48 @@ export default function KanbanBoard({ journeyId, travelers = [] }) {
         </div>
       </DragDropContext>
 
+      {/* Add/Edit Dialog */}
       <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) { setEditCard(null); resetForm(); } }}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle className="flex items-center gap-2"><LayoutGrid className="h-5 w-5 text-teal-600 dark:text-teal-300" />{editCard ? 'Edit task' : 'New task'}</DialogTitle></DialogHeader>
-          <form onSubmit={handleSubmit} className="mt-2 space-y-4">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <LayoutGrid className="h-5 w-5 text-emerald-600" />
+              {editCard ? 'Edit Task' : 'New Task'}
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 mt-2">
             <div className="space-y-2">
-              <Label>Task title</Label>
-              <Input required value={newCard.title} onChange={(event) => setNewCard((prev) => ({ ...prev, title: event.target.value }))} placeholder="Book flights, buy SIM cards, reserve tickets..." className="rounded-2xl" />
+              <Label>Task Title</Label>
+              <Input
+                required
+                value={newCard.title}
+                onChange={e => setNewCard(p => ({ ...p, title: e.target.value }))}
+                placeholder="e.g. Book flights, Buy souvenirs"
+              />
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
-              <Textarea value={newCard.description} onChange={(event) => setNewCard((prev) => ({ ...prev, description: event.target.value }))} rows={3} className="rounded-2xl" />
+              <Label>Description (optional)</Label>
+              <Textarea
+                value={newCard.description}
+                onChange={e => setNewCard(p => ({ ...p, description: e.target.value }))}
+                placeholder="Details about this task..."
+                rows={2}
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label>Status</Label>
-                <Select value={newCard.status} onValueChange={(value) => setNewCard((prev) => ({ ...prev, status: value }))}>
-                  <SelectTrigger className="rounded-2xl"><SelectValue /></SelectTrigger>
-                  <SelectContent>{COLUMNS.map((column) => <SelectItem key={column.id} value={column.id}>{column.label}</SelectItem>)}</SelectContent>
+                <Select value={newCard.status} onValueChange={v => setNewCard(p => ({ ...p, status: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {COLUMNS.map(col => <SelectItem key={col.id} value={col.id}>{col.label}</SelectItem>)}
+                  </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
                 <Label>Priority</Label>
-                <Select value={newCard.priority} onValueChange={(value) => setNewCard((prev) => ({ ...prev, priority: value }))}>
-                  <SelectTrigger className="rounded-2xl"><SelectValue /></SelectTrigger>
+                <Select value={newCard.priority} onValueChange={v => setNewCard(p => ({ ...p, priority: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="low">Low</SelectItem>
                     <SelectItem value="medium">Medium</SelectItem>
@@ -219,23 +289,23 @@ export default function KanbanBoard({ journeyId, travelers = [] }) {
             </div>
             {travelers.length > 0 && (
               <div className="space-y-2">
-                <Label>Assign traveler</Label>
-                <Select value={newCard.assigned_to_traveler_id || 'none'} onValueChange={(value) => setNewCard((prev) => ({ ...prev, assigned_to_traveler_id: value === 'none' ? '' : value }))}>
-                  <SelectTrigger className="rounded-2xl"><SelectValue placeholder="Unassigned" /></SelectTrigger>
+                <Label>Assign to Traveler (optional)</Label>
+                <Select value={newCard.assigned_to_traveler_id} onValueChange={v => setNewCard(p => ({ ...p, assigned_to_traveler_id: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Unassigned" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Unassigned</SelectItem>
-                    {travelers.map((traveler) => <SelectItem key={traveler.id} value={traveler.id}>{traveler.full_name}</SelectItem>)}
+                    <SelectItem value={null}>Unassigned</SelectItem>
+                    {travelers.map(t => <SelectItem key={t.id} value={t.id}>{t.full_name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
             )}
             <div className="space-y-2">
-              <Label>Due date</Label>
-              <Input type="date" value={newCard.due_date} onChange={(event) => setNewCard((prev) => ({ ...prev, due_date: event.target.value }))} className="rounded-2xl" />
+              <Label>Due Date (optional)</Label>
+              <Input type="date" value={newCard.due_date} onChange={e => setNewCard(p => ({ ...p, due_date: e.target.value }))} />
             </div>
             <div className="flex gap-3 pt-2">
-              <Button type="button" variant="outline" className="flex-1 rounded-2xl" onClick={() => { setShowForm(false); setEditCard(null); resetForm(); }}>Cancel</Button>
-              <Button type="submit" className="flex-1 rounded-2xl bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">{editCard ? 'Save changes' : 'Add task'}</Button>
+              <Button type="button" variant="outline" className="flex-1" onClick={() => { setShowForm(false); setEditCard(null); resetForm(); }}>Cancel</Button>
+              <Button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700">{editCard ? 'Save Changes' : 'Add Task'}</Button>
             </div>
           </form>
         </DialogContent>
@@ -243,4 +313,3 @@ export default function KanbanBoard({ journeyId, travelers = [] }) {
     </div>
   );
 }
-

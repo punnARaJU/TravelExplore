@@ -38,10 +38,54 @@
     "auto_tagged_location": {
       "type": "string",
       "description": "Auto-detected location name from GPS"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional detailed description of the photo"
     }
   },
   "required": [
     "journey_id",
     "photo_url"
-  ]
+  ],
+  "rls": {
+    "create": null,
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
 }

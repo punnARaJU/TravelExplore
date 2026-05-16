@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { travelExplore } from "@/api/travelExploreClient";
+import { base44 } from "@/api/travelExploreClient";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
@@ -33,6 +33,14 @@ function makeIcon(color, isMe) {
   });
 }
 
+function MapViewUpdater({ locations }) {
+  const mapRef = useRef(null);
+  useEffect(() => {
+    if (mapRef.current || locations.length === 0) return;
+  }, [locations]);
+  return null;
+}
+
 export default function LiveTrackingMap({ journeyId }) {
   const [sharing, setSharing] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -44,12 +52,12 @@ export default function LiveTrackingMap({ journeyId }) {
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
-    queryFn: () => travelExplore.auth.me()
+    queryFn: () => base44.auth.me()
   });
 
   const { data: locations = [] } = useQuery({
     queryKey: ['liveLocations', journeyId],
-    queryFn: () => travelExplore.entities.LiveLocation.filter({ journey_id: journeyId }),
+    queryFn: () => base44.entities.LiveLocation.filter({ journey_id: journeyId }),
     enabled: !!journeyId,
     refetchInterval: sharing ? 4000 : 10000
   });
@@ -57,7 +65,7 @@ export default function LiveTrackingMap({ journeyId }) {
   // Real-time subscription
   useEffect(() => {
     if (!journeyId) return;
-    const unsub = travelExplore.entities.LiveLocation.subscribe((event) => {
+    const unsub = base44.entities.LiveLocation.subscribe((event) => {
       if (event.data?.journey_id !== journeyId) return;
       queryClient.setQueryData(['liveLocations', journeyId], (old = []) => {
         if (event.type === 'create') return [...old.filter(l => l.user_email !== event.data.user_email), event.data];
@@ -81,15 +89,15 @@ export default function LiveTrackingMap({ journeyId }) {
     if (!user) return;
     const { latitude: lat, longitude: lng, accuracy } = pos.coords;
     if (myRecord?.id) {
-      const updated = await travelExplore.entities.LiveLocation.update(myRecord.id, { lat, lng, accuracy, sharing: true });
+      const updated = await base44.entities.LiveLocation.update(myRecord.id, { lat, lng, accuracy, sharing: true });
       setMyRecord(updated);
     } else {
-      const existing = await travelExplore.entities.LiveLocation.filter({ journey_id: journeyId, user_email: user.email });
+      const existing = await base44.entities.LiveLocation.filter({ journey_id: journeyId, user_email: user.email });
       if (existing.length > 0) {
-        const updated = await travelExplore.entities.LiveLocation.update(existing[0].id, { lat, lng, accuracy, sharing: true });
+        const updated = await base44.entities.LiveLocation.update(existing[0].id, { lat, lng, accuracy, sharing: true });
         setMyRecord(updated);
       } else {
-        const created = await travelExplore.entities.LiveLocation.create({
+        const created = await base44.entities.LiveLocation.create({
           journey_id: journeyId,
           user_email: user.email,
           user_name: user.full_name || user.email,
@@ -115,13 +123,15 @@ export default function LiveTrackingMap({ journeyId }) {
 
   const stopSharing = async () => {
     if (watchRef.current) { navigator.geolocation.clearWatch(watchRef.current); watchRef.current = null; }
-    if (myRecord?.id) await travelExplore.entities.LiveLocation.update(myRecord.id, { sharing: false });
+    if (myRecord?.id) await base44.entities.LiveLocation.update(myRecord.id, { sharing: false });
     setSharing(false);
   };
 
   useEffect(() => () => { if (watchRef.current) navigator.geolocation.clearWatch(watchRef.current); }, []);
 
   const activeLocations = locations.filter(l => l.sharing);
+  const myLocation = locations.find(l => l.user_email === user?.email);
+
   return (
     <div className="space-y-4">
       {/* Header */}
@@ -213,4 +223,3 @@ export default function LiveTrackingMap({ journeyId }) {
     </div>
   );
 }
-

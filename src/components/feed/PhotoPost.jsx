@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { travelExplore } from "@/api/travelExploreClient";
+import { base44 } from "@/api/travelExploreClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,12 +15,12 @@ export default function PhotoPost({ photo, journey, stop, accommodation, current
 
   const { data: likes = [] } = useQuery({
     queryKey: ['likes', photo.id],
-    queryFn: () => travelExplore.entities.PhotoLike.filter({ photo_id: photo.id })
+    queryFn: () => base44.entities.PhotoLike.filter({ photo_id: photo.id })
   });
 
   const { data: comments = [] } = useQuery({
     queryKey: ['comments', photo.id],
-    queryFn: () => travelExplore.entities.PhotoComment.filter({ photo_id: photo.id }),
+    queryFn: () => base44.entities.PhotoComment.filter({ photo_id: photo.id }),
     enabled: showComments
   });
 
@@ -30,9 +30,9 @@ export default function PhotoPost({ photo, journey, stop, accommodation, current
     mutationFn: async () => {
       if (likedByMe) {
         const myLike = likes.find(l => l.user_email === currentUser.email);
-        return travelExplore.entities.PhotoLike.delete(myLike.id);
+        return base44.entities.PhotoLike.delete(myLike.id);
       }
-      return travelExplore.entities.PhotoLike.create({
+      return base44.entities.PhotoLike.create({
         photo_id: photo.id,
         user_email: currentUser.email,
         user_name: currentUser.full_name
@@ -53,7 +53,7 @@ export default function PhotoPost({ photo, journey, stop, accommodation, current
   });
 
   const commentMutation = useMutation({
-    mutationFn: () => travelExplore.entities.PhotoComment.create({
+    mutationFn: () => base44.entities.PhotoComment.create({
       photo_id: photo.id,
       user_email: currentUser.email,
       user_name: currentUser.full_name,

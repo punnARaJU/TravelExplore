@@ -6,8 +6,8 @@ import { pagesConfig } from './pages.config'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import PhotoFeed from './pages/PhotoFeed';
-import ExportData from './pages/ExportData';
-import JourneyPublic from './pages/JourneyPublic';
+import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
@@ -62,8 +62,8 @@ const AuthenticatedApp = () => {
         />
       ))}
       <Route path="/PhotoFeed" element={<LayoutWrapper currentPageName="PhotoFeed"><PhotoFeed /></LayoutWrapper>} />
-      <Route path="/JourneyPublic" element={<JourneyPublic />} />
-      <Route path="/ExportData" element={<LayoutWrapper currentPageName="ExportData"><ExportData /></LayoutWrapper>} />
+      <Route path="/Register" element={<Register />} />
+      <Route path="/ForgotPassword" element={<ForgotPassword />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

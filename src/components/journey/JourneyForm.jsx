@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { MapPin, Navigation, Calendar, Car, Loader2 } from "lucide-react";
+import { Navigation, Calendar, Car, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function JourneyForm({ open, onClose, onSave, existingJourney }) {
@@ -30,137 +30,126 @@ export default function JourneyForm({ open, onClose, onSave, existingJourney }) 
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg border-white/10 bg-slate-900 text-white">
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold text-slate-800 flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-emerald-100">
-              <Navigation className="h-5 w-5 text-emerald-600" />
+          <DialogTitle className="text-xl font-bold text-white flex items-center gap-3">
+            <div
+              className="p-2 rounded-xl"
+              style={{ background: 'linear-gradient(135deg, #059669, #0d9488)', boxShadow: '0 4px 20px rgba(5,150,105,0.4)' }}
+            >
+              <Navigation className="h-5 w-5 text-white" />
             </div>
-            {existingJourney ? 'Edit Journey' : 'Plan New Journey'}
+            {existingJourney ? 'Edit Journey' : '✈️ Plan New Journey'}
           </DialogTitle>
         </DialogHeader>
 
-        <motion.form 
+        <motion.form
           onSubmit={handleSubmit}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="space-y-5 mt-4"
+          className="space-y-4 mt-4"
         >
-          <div className="space-y-2">
-            <Label htmlFor="title" className="text-slate-700 font-medium">
-              Journey Title
-            </Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="title" className="text-slate-300 font-semibold text-sm">Journey Title</Label>
             <Input
               id="title"
               value={formData.title}
               onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
               placeholder="e.g., Weekend Trip to Mountains"
-              className="h-11 border-slate-200 focus:border-emerald-500"
+              className="h-11 bg-white/5 border-white/10 text-white placeholder-slate-600 focus:border-emerald-500/50"
               required
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="starting_point" className="text-slate-700 font-medium flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-emerald-600" />
-                Starting Point
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="starting_point" className="text-slate-300 font-semibold text-sm flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" /> From
               </Label>
               <Input
                 id="starting_point"
                 value={formData.starting_point}
                 onChange={(e) => setFormData(prev => ({ ...prev, starting_point: e.target.value }))}
                 placeholder="Starting location"
-                className="h-11 border-slate-200 focus:border-emerald-500"
+                className="h-11 bg-white/5 border-white/10 text-white placeholder-slate-600 focus:border-emerald-500/50"
                 required
               />
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="destination" className="text-slate-700 font-medium flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-teal-600" />
-                Destination
+            <div className="space-y-1.5">
+              <Label htmlFor="destination" className="text-slate-300 font-semibold text-sm flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-rose-400 inline-block" /> To
               </Label>
               <Input
                 id="destination"
                 value={formData.destination}
                 onChange={(e) => setFormData(prev => ({ ...prev, destination: e.target.value }))}
                 placeholder="Final destination"
-                className="h-11 border-slate-200 focus:border-emerald-500"
+                className="h-11 bg-white/5 border-white/10 text-white placeholder-slate-600 focus:border-emerald-500/50"
                 required
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="starting_date" className="text-slate-700 font-medium flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-emerald-600" />
-                Start Date
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="starting_date" className="text-slate-300 font-semibold text-sm flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-emerald-400" /> Start Date
               </Label>
               <Input
                 id="starting_date"
                 type="datetime-local"
                 value={formData.starting_date}
                 onChange={(e) => setFormData(prev => ({ ...prev, starting_date: e.target.value }))}
-                className="h-11 border-slate-200 focus:border-emerald-500"
+                className="h-11 bg-white/5 border-white/10 text-white focus:border-emerald-500/50"
               />
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="transport_mode" className="text-slate-700 font-medium flex items-center gap-2">
-                <Car className="h-4 w-4 text-emerald-600" />
-                Transport Mode
+            <div className="space-y-1.5">
+              <Label htmlFor="transport_mode" className="text-slate-300 font-semibold text-sm flex items-center gap-1.5">
+                <Car className="h-3.5 w-3.5 text-emerald-400" /> Transport
               </Label>
-              <Select 
-                value={formData.transport_mode} 
+              <Select
+                value={formData.transport_mode}
                 onValueChange={(value) => setFormData(prev => ({ ...prev, transport_mode: value }))}
               >
-                <SelectTrigger className="h-11 border-slate-200">
+                <SelectTrigger className="h-11 bg-white/5 border-white/10 text-white">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="car">Car</SelectItem>
-                  <SelectItem value="bus">Bus</SelectItem>
-                  <SelectItem value="train">Train</SelectItem>
-                  <SelectItem value="flight">Flight</SelectItem>
-                  <SelectItem value="bike">Bike</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                <SelectContent className="bg-slate-800 border-white/10 text-white">
+                  <SelectItem value="car">🚗 Car</SelectItem>
+                  <SelectItem value="bus">🚌 Bus</SelectItem>
+                  <SelectItem value="train">🚂 Train</SelectItem>
+                  <SelectItem value="flight">✈️ Flight</SelectItem>
+                  <SelectItem value="bike">🚲 Bike</SelectItem>
+                  <SelectItem value="other">🚶 Other</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="notes" className="text-slate-700 font-medium">
-              Notes (Optional)
-            </Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="notes" className="text-slate-300 font-semibold text-sm">Notes (Optional)</Label>
             <Textarea
               id="notes"
               value={formData.notes}
               onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
               placeholder="Any additional notes about your journey..."
-              className="border-slate-200 focus:border-emerald-500 min-h-[80px]"
+              className="bg-white/5 border-white/10 text-white placeholder-slate-600 focus:border-emerald-500/50 min-h-[70px]"
             />
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={onClose}
-              className="flex-1 h-11"
-            >
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1 h-11 border-white/10 text-slate-300 hover:bg-white/5">
               Cancel
             </Button>
-            <Button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={saving}
-              className="flex-1 h-11 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700"
+              className="flex-1 h-11 rounded-lg font-semibold text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+              style={{ background: 'linear-gradient(135deg, #059669, #0d9488)' }}
             >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {saving ? 'Saving...' : existingJourney ? 'Update' : 'Create Journey'}
-            </Button>
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {saving ? 'Saving...' : existingJourney ? 'Update Journey' : '🚀 Create Journey'}
+            </button>
           </div>
         </motion.form>
       </DialogContent>

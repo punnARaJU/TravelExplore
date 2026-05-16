@@ -1,5 +1,5 @@
 import React from 'react';
-import { travelExplore } from '@/api/travelExploreClient';
+import { base44 } from '@/api/travelExploreClient';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, Calendar, ArrowRight, AlertTriangle, Wallet, Clock, CheckCircle } from 'lucide-react';
 import { formatDistanceToNow, parseISO } from 'date-fns';
@@ -10,7 +10,7 @@ export default function NotificationPanel({ upcoming, budgetWarnings = [], notif
   const queryClient = useQueryClient();
 
   const markReadMutation = useMutation({
-    mutationFn: (id) => travelExplore.entities.Notification.update(id, { read: true }),
+    mutationFn: (id) => base44.entities.Notification.update(id, { read: true }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] })
   });
 

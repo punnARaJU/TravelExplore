@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Users, ThumbsUp, ThumbsDown, Minus, MessageSquare, Lightbulb, CheckCircle, XCircle, Plus, Send, Trash2, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNowSafe } from "@/lib/dates";
 
 const VOTE_ICONS = {
   yes: { icon: ThumbsUp, color: "text-emerald-600", tone: "bg-emerald-50 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20" },
@@ -86,6 +86,8 @@ export default function CollaborationHub({ journeyId, stops = [], expenses = [],
     setShowCommentForm(true);
   };
 
+  const getRelativeTime = (value) => formatDistanceToNowSafe(value, { addSuffix: true });
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3"><div className="v2-chip"><Users className="h-3.5 w-3.5" />Shared decision layer</div><Badge className="rounded-full border-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">Real-time</Badge></div>
@@ -109,7 +111,7 @@ export default function CollaborationHub({ journeyId, stops = [], expenses = [],
                       return (
                         <div key={vote.id} className="flex items-start gap-4 px-5 py-4">
                           <div className={`rounded-2xl border p-2 ${voteInfo.tone}`}><VoteIcon className={`h-4 w-4 ${voteInfo.color}`} /></div>
-                          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900 dark:text-white">{vote.user_name || vote.user_email}</span><span className="text-xs text-slate-400 dark:text-slate-500">{vote.created_date ? formatDistanceToNow(new Date(vote.created_date), { addSuffix: true }) : ''}</span></div>{vote.comment && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{vote.comment}</p>}</div>
+                          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900 dark:text-white">{vote.user_name || vote.user_email}</span><span className="text-xs text-slate-400 dark:text-slate-500">{getRelativeTime(vote.created_date)}</span></div>{vote.comment && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{vote.comment}</p>}</div>
                           {vote.user_email === user?.email && <button onClick={() => deleteVoteMutation.mutate(vote.id)} className="text-slate-300 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>}
                         </div>
                       );
@@ -134,7 +136,7 @@ export default function CollaborationHub({ journeyId, stops = [], expenses = [],
                 return (
                   <motion.div key={proposal.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-[26px] border border-slate-200/70 bg-white/75 p-5 backdrop-blur dark:border-white/10 dark:bg-slate-950/35">
                     <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div className="min-w-0 flex-1"><div className="mb-2 flex flex-wrap items-center gap-2"><span className="text-lg font-semibold text-slate-900 dark:text-white">{proposal.title}</span><Badge className={`rounded-full border-0 ${proposal.status === 'approved' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200' : proposal.status === 'rejected' ? 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-200' : 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-200'}`}>{proposal.status}</Badge></div><div className="text-xs text-slate-500 dark:text-slate-400">by {proposal.proposed_by_name || proposal.proposed_by_email} · {proposal.created_date ? formatDistanceToNow(new Date(proposal.created_date), { addSuffix: true }) : ''}</div>{proposal.description && <div className="mt-3 rounded-[20px] bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-900/70 dark:text-slate-300">{proposal.description}</div>}</div>
+                      <div className="min-w-0 flex-1"><div className="mb-2 flex flex-wrap items-center gap-2"><span className="text-lg font-semibold text-slate-900 dark:text-white">{proposal.title}</span><Badge className={`rounded-full border-0 ${proposal.status === 'approved' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200' : proposal.status === 'rejected' ? 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-200' : 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-200'}`}>{proposal.status}</Badge></div><div className="text-xs text-slate-500 dark:text-slate-400">by {proposal.proposed_by_name || proposal.proposed_by_email} | {getRelativeTime(proposal.created_date)}</div>{proposal.description && <div className="mt-3 rounded-[20px] bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-900/70 dark:text-slate-300">{proposal.description}</div>}</div>
                       {isAuthor && <div className="flex items-center gap-2">{proposal.status === 'open' && <><button onClick={() => updateProposalStatusMutation.mutate({ id: proposal.id, status: 'approved' })} className="text-emerald-500 hover:text-emerald-700"><CheckCircle className="h-4 w-4" /></button><button onClick={() => updateProposalStatusMutation.mutate({ id: proposal.id, status: 'rejected' })} className="text-red-500 hover:text-red-700"><XCircle className="h-4 w-4" /></button></>}<button onClick={() => deleteProposalMutation.mutate(proposal.id)} className="text-slate-300 hover:text-red-400"><Trash2 className="h-4 w-4" /></button></div>}
                     </div>
                     <div className="mt-4 flex flex-wrap items-center gap-3"><button disabled={hasVoted || proposal.status !== 'open'} onClick={() => voteProposalMutation.mutate({ proposal, type: 'for' })} className="flex items-center gap-2 rounded-2xl border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-500/20 dark:text-emerald-200 dark:hover:bg-emerald-500/10"><ThumbsUp className="h-3.5 w-3.5" />{proposal.votes_for || 0}</button><button disabled={hasVoted || proposal.status !== 'open'} onClick={() => voteProposalMutation.mutate({ proposal, type: 'against' })} className="flex items-center gap-2 rounded-2xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-500/20 dark:text-red-200 dark:hover:bg-red-500/10"><ThumbsDown className="h-3.5 w-3.5" />{proposal.votes_against || 0}</button>{hasVoted && <span className="text-xs text-slate-400 dark:text-slate-500">You already voted</span>}</div>
@@ -160,7 +162,7 @@ export default function CollaborationHub({ journeyId, stops = [], expenses = [],
                       {itemComments.map((comment) => (
                         <div key={comment.id} className="flex items-start gap-4 px-5 py-4">
                           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-500 text-xs font-bold text-white">{(comment.user_name || comment.user_email)?.[0]?.toUpperCase() || '?'}</div>
-                          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900 dark:text-white">{comment.user_name || comment.user_email}</span><span className="text-xs text-slate-400 dark:text-slate-500">{comment.created_date ? formatDistanceToNow(new Date(comment.created_date), { addSuffix: true }) : ''}</span></div><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{comment.text}</p></div>
+                          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900 dark:text-white">{comment.user_name || comment.user_email}</span><span className="text-xs text-slate-400 dark:text-slate-500">{getRelativeTime(comment.created_date)}</span></div><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{comment.text}</p></div>
                           {comment.user_email === user?.email && <button onClick={() => deleteCommentMutation.mutate(comment.id)} className="text-slate-300 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>}
                         </div>
                       ))}

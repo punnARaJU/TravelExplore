@@ -27,10 +27,54 @@
     "order": {
       "type": "number",
       "description": "Order of the stop in the journey"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional detailed description of the stopping point"
     }
   },
   "required": [
     "journey_id",
     "location_name"
-  ]
+  ],
+  "rls": {
+    "create": null,
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
 }

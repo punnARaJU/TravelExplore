@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { Share2, Copy, Check, MapPin, ArrowRight, Link as LinkIcon, ExternalLink } from 'lucide-react';
+import { Share2, Copy, Check, MapPin, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { format, parseISO } from 'date-fns';
+import { createPageUrl } from '@/utils';
 
 export default function ShareJourney({ journey, stops = [] }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const publicUrl = `${window.location.origin}/JourneyPublic?id=${journey.id}`;
-  const shareUrl = publicUrl;
+  const shareUrl = `${window.location.origin}${window.location.pathname}#${createPageUrl(`JourneyDetails?id=${journey.id}`)}`;
 
   const shareText = [
     `🗺️ Journey: ${journey.title}`,
@@ -20,14 +20,6 @@ export default function ShareJourney({ journey, stops = [] }) {
     ``,
     `View details: ${shareUrl}`
   ].filter(Boolean).join('\n');
-
-  const [copiedLink, setCopiedLink] = useState(false);
-
-  const copyLink = () => {
-    navigator.clipboard.writeText(publicUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
 
   const copyText = () => {
     navigator.clipboard.writeText(shareText);
@@ -68,7 +60,7 @@ export default function ShareJourney({ journey, stops = [] }) {
               <div className="flex items-center gap-2 text-sm text-slate-600">
                 <MapPin className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                 <span>{journey.starting_point}</span>
-                {stops.map((s) => (
+                {stops.map((s, i) => (
                   <React.Fragment key={s.id}>
                     <ArrowRight className="h-3 w-3 text-slate-300 shrink-0" />
                     <span>{s.location_name}</span>
@@ -89,25 +81,10 @@ export default function ShareJourney({ journey, stops = [] }) {
               {shareText}
             </pre>
 
-            {/* Public link */}
-            <div className="flex items-center gap-2 bg-slate-50 rounded-xl border border-slate-200 px-3 py-2">
-              <LinkIcon className="h-4 w-4 text-slate-400 shrink-0" />
-              <span className="text-xs text-slate-600 flex-1 truncate">{publicUrl}</span>
-              <button onClick={copyLink} className="shrink-0 text-emerald-600 hover:text-emerald-700 font-medium text-xs">
-                {copiedLink ? '✓ Copied' : 'Copy'}
-              </button>
-            </div>
-
             <div className="flex gap-2">
-              <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-                <button className="w-full flex items-center justify-center gap-2 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 transition">
-                  <ExternalLink className="h-4 w-4" />
-                  Preview Page
-                </button>
-              </a>
               <Button onClick={copyText} className="flex-1 bg-emerald-600 hover:bg-emerald-700">
                 {copied ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
-                {copied ? 'Copied!' : 'Copy Details'}
+                {copied ? 'Copied!' : 'Copy to Clipboard'}
               </Button>
             </div>
           </div>

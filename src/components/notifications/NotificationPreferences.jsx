@@ -1,5 +1,5 @@
 import React from 'react';
-import { travelExplore } from '@/api/travelExploreClient';
+import { base44 } from '@/api/travelExploreClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -19,12 +19,12 @@ export default function NotificationPreferences() {
 
   const { data: prefs = [] } = useQuery({
     queryKey: ['notifPrefs'],
-    queryFn: () => travelExplore.entities.NotificationPreference.list()
+    queryFn: () => base44.entities.NotificationPreference.list()
   });
 
   const { data: journeys = [] } = useQuery({
     queryKey: ['journeys'],
-    queryFn: () => travelExplore.entities.Journey.list('-created_date')
+    queryFn: () => base44.entities.Journey.list('-created_date')
   });
 
   // Global default pref (no journey_id)
@@ -32,8 +32,8 @@ export default function NotificationPreferences() {
 
   const saveMutation = useMutation({
     mutationFn: ({ id, data }) =>
-      id ? travelExplore.entities.NotificationPreference.update(id, data)
-         : travelExplore.entities.NotificationPreference.create(data),
+      id ? base44.entities.NotificationPreference.update(id, data)
+         : base44.entities.NotificationPreference.create(data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifPrefs'] })
   });
 

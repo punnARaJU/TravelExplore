@@ -2,11 +2,61 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Viewport: essential for mobile/tablet responsiveness -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+    <!-- PWA Theme -->
+    <meta name="theme-color" content="#020c06" />
+    <meta name="background-color" content="#020c06" />
+
+    <!-- App name / description -->
+    <meta name="application-name" content="TravelTrack" />
+    <meta name="description" content="Plan. Explore. Remember. The ultimate travel companion app." />
+
+    <!-- iOS PWA / home-screen -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TravelTrack" />
+
+    <!-- iOS splash screens (portrait) -->
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/iPhone_14_Pro_Max_portrait.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/iPhone_14_Pro_portrait.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/iPhone_14_portrait.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/iPhone_X_portrait.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/iPad_portrait.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/iPad_Pro_portrait.png" />
+
+    <!-- Apple touch icon (home screen icon for iOS) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="https://base44.com/logo_v2.svg" />
+    <link rel="apple-touch-icon" sizes="152x152" href="https://base44.com/logo_v2.svg" />
+    <link rel="apple-touch-icon" sizes="120x120" href="https://base44.com/logo_v2.svg" />
+
+    <!-- Standard favicon -->
+    <link rel="icon" type="image/svg+xml" href="https://base44.com/logo_v2.svg" />
+
+    <!-- PWA manifest -->
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0f172a" />
-    <title>Travel Explore v2</title>
+
+    <!-- Open Graph / Social sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="TravelTrack — Plan. Explore. Remember." />
+    <meta property="og:description" content="The ultimate travel companion. Track journeys, manage budgets, and relive memories." />
+    <meta property="og:image" content="https://base44.com/logo_v2.svg" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TravelTrack" />
+    <meta name="twitter:description" content="Plan. Explore. Remember." />
+
+    <!-- Prevent phone number auto-detection on iOS -->
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Microsoft / Windows tiles -->
+    <meta name="msapplication-TileColor" content="#020c06" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <title>TravelTrack — Plan. Explore. Remember.</title>
   </head>
   <body>
     <div id="root"></div>

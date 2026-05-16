@@ -1,0 +1,62 @@
+{
+  "name": "DailyActivity",
+  "type": "object",
+  "properties": {
+    "journey_id": {
+      "type": "string",
+      "description": "ID of the parent journey"
+    },
+    "day_number": {
+      "type": "number",
+      "description": "Which day of the trip (1-based)"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Calendar date for this activity"
+    },
+    "time": {
+      "type": "string",
+      "description": "Time of day (e.g. 09:00)"
+    },
+    "title": {
+      "type": "string",
+      "description": "Activity title"
+    },
+    "location": {
+      "type": "string",
+      "description": "Where the activity takes place"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes or description"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "transport",
+        "accommodation",
+        "food",
+        "sightseeing",
+        "activity",
+        "shopping",
+        "rest",
+        "other"
+      ],
+      "default": "sightseeing"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Estimated duration in minutes"
+    },
+    "cost": {
+      "type": "number",
+      "description": "Estimated cost"
+    }
+  },
+  "required": [
+    "journey_id",
+    "day_number",
+    "title"
+  ]
+}

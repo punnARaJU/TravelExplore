@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { travelExplore } from "@/api/travelExploreClient";
+import { base44 } from "@/api/travelExploreClient";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,7 +36,7 @@ export default function PreTripChecklist({ journey, journeyId }) {
     setSelected(new Set());
     setAdded(false);
 
-    const result = await travelExplore.integrations.Core.InvokeLLM({
+    const result = await base44.integrations.Core.InvokeLLM({
       prompt: `Generate a smart pre-trip checklist for a traveler going from "${journey.starting_point}" to "${journey.destination}" using ${journey.transport_mode || 'transport'}.
       
       Consider: destination country/region, typical climate, transport mode requirements, and common traveler needs.
@@ -89,7 +89,7 @@ export default function PreTripChecklist({ journey, journeyId }) {
     setAdding(true);
     const toAdd = suggestions.filter((_, i) => selected.has(i));
     await Promise.all(toAdd.map(task =>
-      travelExplore.entities.KanbanCard.create({
+      base44.entities.KanbanCard.create({
         journey_id: journeyId,
         title: task.title,
         description: task.reason,

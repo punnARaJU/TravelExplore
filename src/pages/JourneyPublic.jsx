@@ -2,9 +2,9 @@ import React from 'react';
 import { travelExplore } from "@/api/travelExploreClient";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Calendar, DollarSign, Users, Flag, ArrowRight, Compass } from "lucide-react";
-import { format, parseISO } from "date-fns";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import { formatDateSafe } from "@/lib/dates";
 import SingleJourneyMap from "../components/journey/SingleJourneyMap";
 
 const statusColors = {
@@ -14,9 +14,31 @@ const statusColors = {
   cancelled: "bg-slate-100 text-slate-600",
 };
 
-const transportEmoji = {
-  car: "🚗", bus: "🚌", train: "🚆", flight: "✈️", bike: "🚲", other: "🧳",
+const transportLabels = {
+  car: "Car",
+  bus: "Bus",
+  train: "Train",
+  flight: "Flight",
+  bike: "Bike",
+  other: "Other",
 };
+
+function MissingJourneyState({ message }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="text-center space-y-3 px-6">
+        <Compass className="h-10 w-10 text-slate-400 mx-auto" />
+        <h1 className="text-2xl font-semibold text-slate-900">Journey not found</h1>
+        <p className="text-slate-500 text-sm">{message}</p>
+        <Link to={createPageUrl("Home")} className="inline-flex pt-2">
+          <span className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
+            Back to Home
+          </span>
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 export default function JourneyPublic() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -24,7 +46,7 @@ export default function JourneyPublic() {
 
   const { data: journey, isLoading: loadingJourney } = useQuery({
     queryKey: ["public-journey", journeyId],
-    queryFn: () => travelExplore.entities.Journey.filter({ id: journeyId }).then(r => r[0]),
+    queryFn: () => travelExplore.entities.Journey.filter({ id: journeyId }).then((r) => r[0]),
     enabled: !!journeyId,
   });
 
@@ -40,7 +62,11 @@ export default function JourneyPublic() {
     enabled: !!journeyId,
   });
 
-  if (loadingJourney || !journey) {
+  if (!journeyId) {
+    return <MissingJourneyState message="This shared link is missing a journey id." />;
+  }
+
+  if (loadingJourney) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="text-center space-y-3">
@@ -51,11 +77,14 @@ export default function JourneyPublic() {
     );
   }
 
+  if (!journey) {
+    return <MissingJourneyState message="The shared trip may have been removed or the link is incomplete." />;
+  }
+
   const sortedStops = [...stops].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50/30">
-      {/* Header */}
       <div className="bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 text-white">
         <div className="max-w-3xl mx-auto px-4 py-8">
           <Link to={createPageUrl("Home")} className="flex items-center gap-2 mb-6 w-fit">
@@ -72,7 +101,7 @@ export default function JourneyPublic() {
               {journey.starting_date && (
                 <p className="mt-2 text-emerald-100 flex items-center gap-1.5 text-sm">
                   <Calendar className="h-4 w-4" />
-                  {format(parseISO(journey.starting_date), "MMMM d, yyyy")}
+                  {formatDateSafe(journey.starting_date, "MMMM d, yyyy")}
                 </p>
               )}
             </div>
@@ -84,7 +113,6 @@ export default function JourneyPublic() {
       </div>
 
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-        {/* Route */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
           <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-4">Route</h2>
           <div className="flex flex-wrap items-center gap-2 text-slate-700 font-medium">
@@ -109,17 +137,17 @@ export default function JourneyPublic() {
           </div>
         </div>
 
-        {/* Map */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
           <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-4">Map</h2>
           <SingleJourneyMap journey={journey} stops={sortedStops} />
         </div>
 
-        {/* Key Details */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {journey.transport_mode && (
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
-              <span className="text-2xl">{transportEmoji[journey.transport_mode] || "🧳"}</span>
+              <span className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
+                {transportLabels[journey.transport_mode] || "Other"}
+              </span>
               <div>
                 <p className="text-xs text-slate-400 uppercase tracking-wide">Transport</p>
                 <p className="font-semibold text-slate-700 capitalize">{journey.transport_mode}</p>
@@ -146,7 +174,6 @@ export default function JourneyPublic() {
           )}
         </div>
 
-        {/* Stops Detail */}
         {sortedStops.length > 0 && (
           <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
             <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-4">Itinerary Stops</h2>
@@ -162,9 +189,9 @@ export default function JourneyPublic() {
                     {stop.purpose && <p className="text-xs text-slate-500 mt-0.5">{stop.purpose}</p>}
                     {(stop.arrival_time || stop.departure_time) && (
                       <p className="text-xs text-slate-400 mt-0.5">
-                        {stop.arrival_time && `Arrive: ${format(parseISO(stop.arrival_time), "MMM d, h:mm a")}`}
-                        {stop.arrival_time && stop.departure_time && " · "}
-                        {stop.departure_time && `Depart: ${format(parseISO(stop.departure_time), "MMM d, h:mm a")}`}
+                        {stop.arrival_time && `Arrive: ${formatDateSafe(stop.arrival_time, "MMM d, h:mm a")}`}
+                        {stop.arrival_time && stop.departure_time && " | "}
+                        {stop.departure_time && `Depart: ${formatDateSafe(stop.departure_time, "MMM d, h:mm a")}`}
                       </p>
                     )}
                   </div>
@@ -174,7 +201,6 @@ export default function JourneyPublic() {
           </div>
         )}
 
-        {/* Notes */}
         {journey.notes && (
           <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
             <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-2">Notes</h2>

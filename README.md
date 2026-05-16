@@ -1,75 +1,39 @@
-# Travel Explore v2
+**Welcome to your Base44 project** 
 
-Travel Explore v2 is a premium travel planning workspace built with `React`, `Vite`, and the current TravelExplore data layer.
+**About**
 
-## Local setup
+View and Edit  your app on [Base44.com](http://Base44.com) 
 
-1. Install dependencies with `npm install`
-2. Copy `.env.example` to `.env.local`
-3. Fill in your project values
-4. Start the app with `npm run dev`
+This project contains everything you need to run your app locally.
 
-## Environment variables
+**Edit the code in your local development environment**
 
-Preferred app-facing keys:
+Any change pushed to the repo will also be reflected in the Base44 Builder.
 
-```bash
-VITE_TRAVEL_EXPLORE_APP_ID=your_app_id
-VITE_TRAVEL_EXPLORE_APP_BASE_URL=https://your-project-instance.example.com
-VITE_TRAVEL_EXPLORE_FUNCTIONS_VERSION=latest
+**Prerequisites:** 
+
+1. Clone the repository using the project's Git URL 
+2. Navigate to the project directory
+3. Install dependencies: `npm install`
+4. Create an `.env.local` file and set the right environment variables
+
 ```
-
-Legacy compatibility keys are still supported if your environment still uses them:
-
-```bash
 VITE_BASE44_APP_ID=your_app_id
-VITE_BASE44_APP_BASE_URL=https://your-project-instance.example.com
-VITE_BASE44_FUNCTIONS_VERSION=latest
+VITE_BASE44_APP_BASE_URL=your_backend_url
+
+e.g.
+VITE_BASE44_APP_ID=cbef744a8545c389ef439ea6
+VITE_BASE44_APP_BASE_URL=https://my-to-do-list-81bfaad7.base44.app
 ```
 
-## Scripts
+Run the app: `npm run dev`
 
-- `npm run dev` starts the local dev server
-- `npm run build` creates the production build
-- `npm run lint` checks the codebase
-- `npm run typecheck` runs the project type check
+**Publish your changes**
 
-## Deploy
+Open [Base44.com](http://Base44.com) and click on Publish.
 
-The repo is ready for static deployment on Vercel or Netlify.
+**Docs & Support**
 
-### Vercel
+Documentation: [https://docs.base44.com/Integrations/Using-GitHub](https://docs.base44.com/Integrations/Using-GitHub)
 
-1. Import the repository in Vercel
-2. Framework preset: `Vite`
-3. Build command: `npm run build`
-4. Output directory: `dist`
-5. Add environment variables before deploying
-
-### Netlify
-
-1. Import the repository in Netlify
-2. Build command: `npm run build`
-3. Publish directory: `dist`
-4. Add environment variables before deploying
-
-### Required production environment variables
-
-```bash
-VITE_TRAVEL_EXPLORE_APP_ID=your_app_id
-VITE_TRAVEL_EXPLORE_APP_BASE_URL=https://your-project-instance.example.com
-VITE_TRAVEL_EXPLORE_FUNCTIONS_VERSION=latest
-```
-
-If your integration still depends on the older provider naming, you can also set:
-
-```bash
-VITE_BASE44_APP_ID=your_app_id
-VITE_BASE44_APP_BASE_URL=https://your-project-instance.example.com
-VITE_BASE44_FUNCTIONS_VERSION=latest
-```
-
-## Notes
-
-- The repo still uses the current SDK and Vite integration internally for data access.
-- Project branding and environment naming have been updated for Travel Explore v2.
+Support: [https://app.base44.com/support](https://app.base44.com/support)

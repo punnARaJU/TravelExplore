@@ -1,19 +1,25 @@
 import React, { useState } from 'react';
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { MapPin, Clock3, Plus, Trash2, Loader2, Route } from "lucide-react";
+import { MapPin, Clock, Plus, Trash2, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function StopsList({ stops, onAddStop, onDeleteStop }) {
   const [showForm, setShowForm] = useState(false);
-  const [newStop, setNewStop] = useState({ location_name: '', arrival_time: '', departure_time: '', purpose: '' });
+  const [newStop, setNewStop] = useState({
+    location_name: '',
+    arrival_time: '',
+    departure_time: '',
+    purpose: ''
+  });
   const [saving, setSaving] = useState(false);
 
-  const handleAddStop = async (event) => {
-    event.preventDefault();
+  const handleAddStop = async (e) => {
+    e.preventDefault();
     setSaving(true);
     await onAddStop({ ...newStop, order: stops.length + 1 });
     setNewStop({ location_name: '', arrival_time: '', departure_time: '', purpose: '' });
@@ -22,50 +28,80 @@ export default function StopsList({ stops, onAddStop, onDeleteStop }) {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="v2-chip mb-3 w-fit">
-            <Route className="h-3.5 w-3.5" />
-            Route waypoints
-          </div>
-          <h3 className="text-2xl font-semibold text-slate-900 dark:text-white">Stopping points</h3>
-        </div>
-        <Button onClick={() => setShowForm(true)} size="sm" className="rounded-2xl bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">
-          <Plus className="mr-2 h-4 w-4" />
-          Add stop
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
+          <MapPin className="h-5 w-5 text-emerald-600" />
+          Stopping Points
+        </h3>
+        <Button 
+          onClick={() => setShowForm(true)}
+          size="sm"
+          className="bg-emerald-600 hover:bg-emerald-700"
+        >
+          <Plus className="h-4 w-4 mr-1" />
+          Add Stop
         </Button>
       </div>
 
       {stops.length === 0 ? (
-        <div className="rounded-[26px] border border-dashed border-slate-300/70 px-6 py-10 text-center dark:border-slate-700">
-          <MapPin className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">No stopping points added yet.</p>
-        </div>
+        <Card className="border-dashed border-2 border-slate-200">
+          <CardContent className="py-8 text-center">
+            <MapPin className="h-10 w-10 text-slate-300 mx-auto mb-3" />
+            <p className="text-slate-500">No stopping points added yet</p>
+            <p className="text-sm text-slate-400 mt-1">Click "Add Stop" to add waypoints to your journey</p>
+          </CardContent>
+        </Card>
       ) : (
-        <div className="relative pl-8">
-          <div className="absolute left-[14px] top-4 bottom-4 w-px bg-gradient-to-b from-teal-500 via-cyan-500 to-amber-400" />
+        <div className="relative pl-6">
+          <div className="absolute left-[11px] top-3 bottom-3 w-0.5 bg-gradient-to-b from-emerald-400 via-teal-400 to-emerald-400" />
+          
           <AnimatePresence>
             {stops.sort((a, b) => a.order - b.order).map((stop, index) => (
-              <motion.div key={stop.id} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ delay: index * 0.06 }} className="relative mb-4">
-                <div className="absolute -left-8 top-5 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-500 text-xs font-bold text-white shadow-lg shadow-teal-500/20">
-                  {index + 1}
-                </div>
-                <div className="rounded-[26px] border border-slate-200/70 bg-white/75 p-5 backdrop-blur dark:border-white/10 dark:bg-slate-950/35">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <h4 className="text-lg font-semibold text-slate-900 dark:text-white">{stop.location_name}</h4>
-                      {stop.purpose && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{stop.purpose}</p>}
-                      <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500 dark:text-slate-400">
-                        {stop.arrival_time && <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />Arrive {format(new Date(stop.arrival_time), 'MMM d, h:mm a')}</span>}
-                        {stop.departure_time && <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />Depart {format(new Date(stop.departure_time), 'MMM d, h:mm a')}</span>}
+              <motion.div
+                key={stop.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ delay: index * 0.1 }}
+                className="relative mb-4"
+              >
+                <div className="absolute -left-6 top-4 w-4 h-4 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 border-4 border-white shadow-md" />
+                
+                <Card className="ml-2 border-0 shadow-md hover:shadow-lg transition-shadow">
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h4 className="font-medium text-slate-800">{stop.location_name}</h4>
+                        {stop.purpose && (
+                          <p className="text-sm text-slate-500 mt-1">{stop.purpose}</p>
+                        )}
+                        <div className="flex items-center gap-4 mt-2 text-xs text-slate-400">
+                          {stop.arrival_time && (
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              Arrive: {format(new Date(stop.arrival_time), 'MMM d, h:mm a')}
+                            </span>
+                          )}
+                          {stop.departure_time && (
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              Depart: {format(new Date(stop.departure_time), 'MMM d, h:mm a')}
+                            </span>
+                          )}
+                        </div>
                       </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onDeleteStop(stop.id)}
+                        className="text-slate-400 hover:text-red-500 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => onDeleteStop(stop.id)} className="h-8 w-8 rounded-2xl text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10">
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
               </motion.div>
             ))}
           </AnimatePresence>
@@ -76,34 +112,57 @@ export default function StopsList({ stops, onAddStop, onDeleteStop }) {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-teal-600 dark:text-teal-300" />
-              Add stopping point
+              <MapPin className="h-5 w-5 text-emerald-600" />
+              Add Stopping Point
             </DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleAddStop} className="mt-4 space-y-4">
+
+          <form onSubmit={handleAddStop} className="space-y-4 mt-4">
             <div className="space-y-2">
-              <Label>Location name</Label>
-              <Input value={newStop.location_name} onChange={(event) => setNewStop((prev) => ({ ...prev, location_name: event.target.value }))} placeholder="Rest area, hotel, landmark..." required className="rounded-2xl" />
+              <Label>Location Name</Label>
+              <Input
+                value={newStop.location_name}
+                onChange={(e) => setNewStop(prev => ({ ...prev, location_name: e.target.value }))}
+                placeholder="e.g., Rest Area, Hotel"
+                required
+              />
             </div>
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Arrival time</Label>
-                <Input type="datetime-local" value={newStop.arrival_time} onChange={(event) => setNewStop((prev) => ({ ...prev, arrival_time: event.target.value }))} className="rounded-2xl" />
+                <Label>Arrival Time</Label>
+                <Input
+                  type="datetime-local"
+                  value={newStop.arrival_time}
+                  onChange={(e) => setNewStop(prev => ({ ...prev, arrival_time: e.target.value }))}
+                />
               </div>
               <div className="space-y-2">
-                <Label>Departure time</Label>
-                <Input type="datetime-local" value={newStop.departure_time} onChange={(event) => setNewStop((prev) => ({ ...prev, departure_time: event.target.value }))} className="rounded-2xl" />
+                <Label>Departure Time</Label>
+                <Input
+                  type="datetime-local"
+                  value={newStop.departure_time}
+                  onChange={(e) => setNewStop(prev => ({ ...prev, departure_time: e.target.value }))}
+                />
               </div>
             </div>
+
             <div className="space-y-2">
-              <Label>Purpose</Label>
-              <Input value={newStop.purpose} onChange={(event) => setNewStop((prev) => ({ ...prev, purpose: event.target.value }))} placeholder="Lunch break, sightseeing, overnight stay..." className="rounded-2xl" />
+              <Label>Purpose (Optional)</Label>
+              <Input
+                value={newStop.purpose}
+                onChange={(e) => setNewStop(prev => ({ ...prev, purpose: e.target.value }))}
+                placeholder="e.g., Lunch break, Sightseeing"
+              />
             </div>
+
             <div className="flex gap-3 pt-2">
-              <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="flex-1 rounded-2xl">Cancel</Button>
-              <Button type="submit" disabled={saving} className="flex-1 rounded-2xl bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">
-                {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Add stop
+              <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="flex-1">
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving} className="flex-1 bg-emerald-600 hover:bg-emerald-700">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                Add Stop
               </Button>
             </div>
           </form>

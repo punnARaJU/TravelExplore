@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { travelExplore } from "@/api/travelExploreClient";
+import { base44 } from "@/api/travelExploreClient";
 import { useQuery } from "@tanstack/react-query";
 import { Search, X, MapPin, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,7 @@ export default function SearchOverlay({ open, onClose }) {
 
   const { data: journeys = [] } = useQuery({
     queryKey: ['journeys'],
-    queryFn: () => travelExplore.entities.Journey.list('-created_date')
+    queryFn: () => base44.entities.Journey.list('-created_date')
   });
 
   useEffect(() => {

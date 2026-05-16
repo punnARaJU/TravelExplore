@@ -1,49 +1,34 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import {
-  Compass,
-  House,
-  Camera,
-  UserRound,
-  Settings,
-  Search,
-  MoonStar,
-  SunMedium,
-  PlaneTakeoff,
-  Sparkles
-} from "lucide-react";
+import { Compass, User, Home, Moon, Sun, Search, Settings, Camera, Globe } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { travelExplore } from "@/api/travelExploreClient";
+import { base44 } from "@/api/travelExploreClient";
+import { motion } from "framer-motion";
 import SearchOverlay from "./components/SearchOverlay";
 import NotificationBell from "./components/notifications/NotificationBell";
 
+// Haptic feedback helper (works on iOS/Android via Vibration API)
+const haptic = (style = 'light') => {
+  if (navigator.vibrate) {
+    const patterns = { light: 10, medium: 20, heavy: 40 };
+    navigator.vibrate(patterns[style] ?? 10);
+  }
+};
+
 const scrollPositions = {};
 
-const navItems = [
-  { name: 'Command', icon: House, page: 'Home', description: 'Overview' },
-  { name: 'Stories', icon: Camera, page: 'PhotoFeed', description: 'Media feed' },
-  { name: 'Identity', icon: UserRound, page: 'Profile', description: 'Traveler profile' },
-  { name: 'System', icon: Settings, page: 'Settings', description: 'Preferences' }
-];
-
-function cn(...classes) {
-  return classes.filter(Boolean).join(' ');
-}
-
 export default function Layout({ children, currentPageName }) {
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('darkMode') === 'true');
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('darkMode') !== 'false');
   const mainRef = useRef(null);
   const prevPageRef = useRef(currentPageName);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
-
     const saved = scrollPositions[currentPageName] ?? 0;
     el.scrollTop = saved;
-
     return () => {
       scrollPositions[prevPageRef.current] = el.scrollTop;
       prevPageRef.current = currentPageName;
@@ -55,195 +40,216 @@ export default function Layout({ children, currentPageName }) {
     localStorage.setItem('darkMode', darkMode);
   }, [darkMode]);
 
+  // Track scroll for navbar transparency
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const onScroll = () => setScrolled(el.scrollTop > 20);
+    el.addEventListener('scroll', onScroll);
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
-    queryFn: () => travelExplore.auth.me()
+    queryFn: () => base44.auth.me()
   });
 
-  return (
-    <div className="v2-shell relative overflow-hidden">
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <div className="absolute left-[-10%] top-[-10%] h-80 w-80 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-400/10" />
-        <div className="absolute right-[-6%] top-[15%] h-72 w-72 rounded-full bg-amber-300/25 blur-3xl dark:bg-amber-300/10" />
-        <div className="absolute bottom-[-8%] left-[18%] h-96 w-96 rounded-full bg-sky-400/15 blur-3xl dark:bg-sky-400/10" />
-      </div>
+  const [searchOpen, setSearchOpen] = useState(false);
 
+  // Register service worker for offline/PWA support
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
+
+  const navItems = [
+    { name: 'Home', icon: Home, page: 'Home' },
+    { name: 'Map', icon: Globe, page: 'MapExplorer' },
+    { name: 'Feed', icon: Camera, page: 'PhotoFeed' },
+    { name: 'Profile', icon: User, page: 'Profile' },
+    { name: 'Settings', icon: Settings, page: 'Settings' },
+  ];
+
+  const isActive = (page) => currentPageName === page;
+
+  return (
+    <div className="min-h-screen bg-slate-950 dark:bg-slate-950 overscroll-none">
       <style>{`
         html { overscroll-behavior: none; }
-        body { overscroll-behavior: none; }
-        * { -webkit-tap-highlight-color: transparent; }
+        body { overscroll-behavior: none; background: #020617; }
+        * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(52,211,153,0.3); border-radius: 4px; }
+        /* iOS standalone mode full-screen */
+        @media all and (display-mode: standalone) {
+          body { background: #020617; }
+        }
+        /* Prevent iOS rubber-band scroll on the root */
+        #root { position: fixed; width: 100%; height: 100dvh; overflow: hidden; }
+        /* Native-feel active states for tappable elements */
+        a:active, button:active { opacity: 0.75; transform: scale(0.97); }
+        /* Android ripple-like effect */
+        @media (hover: none) {
+          a, button { transition: opacity 0.1s, transform 0.1s; }
+        }
+        /* Hide scrollbar on mobile for cleaner native look */
+        @media (max-width: 640px) {
+          ::-webkit-scrollbar { display: none; }
+        }
       `}</style>
 
-      <header
-        className="fixed inset-x-0 top-0 z-50 px-3 py-3 sm:px-6"
-        style={{ paddingTop: `calc(0.75rem + env(safe-area-inset-top))` }}
+      {/* Top Nav */}
+      <nav
+        className="fixed top-0 left-0 right-0 z-50 select-none transition-all duration-300"
+        style={{
+          paddingTop: 'env(safe-area-inset-top)',
+          background: scrolled
+            ? 'rgba(2,6,23,0.85)'
+            : 'rgba(2,6,23,0.4)',
+          backdropFilter: 'blur(20px)',
+          borderBottom: scrolled ? '1px solid rgba(52,211,153,0.1)' : '1px solid transparent',
+        }}
       >
-        <div className="v2-panel mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-5">
-          <Link to={createPageUrl('Home')} className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 via-cyan-500 to-amber-400 text-white shadow-lg shadow-teal-500/25">
-              <Compass className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-400">
-                TravelTrack V2
-              </p>
-              <p className="truncate text-lg font-semibold text-slate-900 dark:text-white">Journey Command</p>
-            </div>
-          </Link>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <Link to={createPageUrl('Home')} className="flex items-center gap-3 group">
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
+                style={{
+                  background: 'linear-gradient(135deg, #059669, #0d9488)',
+                  boxShadow: '0 4px 20px rgba(5,150,105,0.4)',
+                }}
+              >
+                <Compass className="h-5 w-5 text-white" />
+              </div>
+              <span className="font-black text-xl text-white tracking-tight">
+                Travel<span className="text-emerald-400">Track</span>
+              </span>
+            </Link>
 
-          <nav className="hidden flex-1 items-center justify-center gap-2 lg:flex">
-            {navItems.map((item) => {
-              const active = currentPageName === item.page;
-              return (
+            {/* Desktop Nav */}
+            <div className="hidden sm:flex items-center gap-1 bg-white/5 rounded-2xl p-1 border border-white/10">
+              {navItems.map((item) => (
                 <Link
                   key={item.page}
                   to={createPageUrl(item.page)}
-                  className={cn(
-                    "group flex items-center gap-3 rounded-2xl px-4 py-3 transition-all duration-200",
-                    active
-                      ? "bg-slate-950 text-white shadow-lg shadow-slate-950/10 dark:bg-white dark:text-slate-950"
-                      : "text-slate-600 hover:bg-white/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
-                  )}
+                  className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                    isActive(item.page)
+                      ? 'text-white'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
                 >
-                  <item.icon className="h-4 w-4" />
-                  <div className="leading-tight">
-                    <div className="text-sm font-semibold">{item.name}</div>
-                    <div className={cn("text-xs", active ? "text-white/75 dark:text-slate-700" : "text-slate-400 dark:text-slate-500")}>
-                      {item.description}
-                    </div>
-                  </div>
+                  {isActive(item.page) && (
+                    <motion.div
+                      layoutId="activeNav"
+                      className="absolute inset-0 rounded-xl"
+                      style={{ background: 'linear-gradient(135deg, #059669, #0d9488)' }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                  <item.icon className="h-4 w-4 relative z-10" />
+                  <span className="relative z-10">{item.name}</span>
                 </Link>
-              );
-            })}
-          </nav>
+              ))}
+            </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="flex h-11 items-center gap-2 rounded-2xl border border-white/50 bg-white/60 px-4 text-sm font-medium text-slate-600 transition hover:bg-white dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-200 dark:hover:bg-slate-900"
-            >
-              <Search className="h-4 w-4" />
-              <span className="hidden sm:inline">Search</span>
-            </button>
-            <NotificationBell />
-            <button
-              onClick={() => setDarkMode((value) => !value)}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/50 bg-white/60 text-slate-600 transition hover:bg-white dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-200 dark:hover:bg-slate-900"
-            >
-              {darkMode ? <SunMedium className="h-4 w-4" /> : <MoonStar className="h-4 w-4" />}
-            </button>
-            {user && (
-              <Link
-                to={createPageUrl('Profile')}
-                className="hidden items-center gap-3 rounded-[20px] border border-white/50 bg-white/60 px-3 py-2 text-left transition hover:bg-white dark:border-white/10 dark:bg-slate-950/40 dark:hover:bg-slate-900 sm:flex"
+            {/* Right actions */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setSearchOpen(true)}
+                className="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-all"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-900 to-teal-600 text-sm font-bold text-white dark:from-amber-300 dark:to-teal-500 dark:text-slate-950">
+                <Search className="h-4 w-4" />
+              </button>
+              <NotificationBell />
+              <button
+                onClick={() => setDarkMode(d => !d)}
+                className="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-all"
+              >
+                {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+              {user && (
+                <Link
+                  to={createPageUrl('Profile')}
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-sm hover:scale-110 transition-transform"
+                  style={{
+                    background: 'linear-gradient(135deg, #34d399, #0d9488)',
+                    boxShadow: '0 4px 15px rgba(52,211,153,0.35)',
+                  }}
+                >
                   {user.full_name?.[0]?.toUpperCase() || 'U'}
-                </div>
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">{user.full_name || 'Traveler'}</div>
-                  <div className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</div>
-                </div>
-              </Link>
-            )}
+                </Link>
+              )}
+            </div>
           </div>
         </div>
-      </header>
+      </nav>
+
+      {/* Mobile Bottom Nav */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-50 sm:hidden select-none"
+        style={{
+          paddingBottom: 'env(safe-area-inset-bottom)',
+          background: 'rgba(2,6,23,0.92)',
+          backdropFilter: 'blur(20px)',
+          borderTop: '1px solid rgba(52,211,153,0.1)',
+        }}
+      >
+        <div className="flex items-center justify-around py-2">
+          {navItems.map((item) => (
+            <Link
+              key={item.page}
+              to={createPageUrl(item.page)}
+              onClick={() => haptic('light')}
+              className="relative flex flex-col items-center gap-1 px-3 py-2 transition-all min-w-[52px]"
+            >
+              {isActive(item.page) && (
+                <motion.div
+                  layoutId="activeMobileNav"
+                  className="absolute inset-0 rounded-xl"
+                  style={{ background: 'rgba(5,150,105,0.2)' }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                />
+              )}
+              <motion.div
+                animate={isActive(item.page) ? { scale: 1.15, y: -1 } : { scale: 1, y: 0 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                className="relative z-10"
+              >
+                <item.icon className={`h-5 w-5 transition-colors ${isActive(item.page) ? 'text-emerald-400' : 'text-slate-500'}`} />
+              </motion.div>
+              <span className={`text-[10px] font-semibold relative z-10 transition-colors ${isActive(item.page) ? 'text-emerald-400' : 'text-slate-600'}`}>{item.name}</span>
+            </Link>
+          ))}
+          <button
+            onClick={() => { haptic('light'); setSearchOpen(true); }}
+            className="flex flex-col items-center gap-1 px-3 py-2 text-slate-500 transition-colors min-w-[52px]"
+          >
+            <Search className="h-5 w-5" />
+            <span className="text-[10px] font-semibold">Search</span>
+          </button>
+        </div>
+      </nav>
 
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
 
+      {/* Main Content */}
       <main
         ref={mainRef}
-        className="relative z-10 h-[100dvh] overflow-y-auto px-3 pb-28 pt-28 sm:px-6 sm:pb-10"
-        style={{ paddingTop: `calc(7rem + env(safe-area-inset-top))` }}
+        className="overflow-y-auto"
+        style={{
+          paddingTop: `calc(4rem + env(safe-area-inset-top))`,
+          height: '100dvh',
+          paddingBottom: 'calc(4rem + env(safe-area-inset-bottom))',
+          paddingLeft: 'env(safe-area-inset-left)',
+          paddingRight: 'env(safe-area-inset-right)',
+        }}
       >
-        <div className="mx-auto flex max-w-7xl gap-6">
-          <aside className="hidden w-72 shrink-0 xl:block">
-            <div className="sticky top-28 space-y-5">
-              <div className="v2-panel p-5">
-                <div className="v2-chip mb-4">
-                  <PlaneTakeoff className="h-3.5 w-3.5" />
-                  Control center
-                </div>
-                <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Operate every trip from one calm, premium workspace.</h2>
-                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  Track journeys, bookings, budgets, traveler identity, and photo stories without jumping between disconnected screens.
-                </p>
-                <div className="mt-5 space-y-3">
-                  <div className="v2-metric">
-                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 dark:text-slate-500">Mode</div>
-                    <div className="mt-2 text-base font-semibold text-slate-900 dark:text-white">Executive trip planning</div>
-                  </div>
-                  <div className="v2-metric">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-                      <Sparkles className="h-4 w-4 text-amber-500" />
-                      V2 design language active
-                    </div>
-                    <div className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                      Editorial typography, layered surfaces, and dashboard-grade navigation.
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="v2-panel-soft p-3">
-                {navItems.map((item) => {
-                  const active = currentPageName === item.page;
-                  return (
-                    <Link
-                      key={item.page}
-                      to={createPageUrl(item.page)}
-                      className={cn(
-                        "flex items-center gap-3 rounded-2xl px-4 py-3 transition-colors",
-                        active
-                          ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                          : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
-                      )}
-                    >
-                      <item.icon className="h-4 w-4" />
-                      <div>
-                        <div className="text-sm font-semibold">{item.name}</div>
-                        <div className={cn("text-xs", active ? "text-white/70 dark:text-slate-700" : "text-slate-400 dark:text-slate-500")}>
-                          {item.description}
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </aside>
-
-          <div className="min-w-0 flex-1">{children}</div>
-        </div>
+        {children}
       </main>
-
-      <nav
-        className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3 pt-2 lg:hidden"
-        style={{ paddingBottom: `calc(0.75rem + env(safe-area-inset-bottom))` }}
-      >
-        <div className="v2-panel mx-auto flex max-w-xl items-center justify-around px-2 py-2">
-          {navItems.map((item) => {
-            const active = currentPageName === item.page;
-            return (
-              <Link
-                key={item.page}
-                to={createPageUrl(item.page)}
-                className={cn(
-                  "flex min-w-16 flex-col items-center gap-1 rounded-2xl px-3 py-2 text-center transition-colors",
-                  active
-                    ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                    : "text-slate-500 dark:text-slate-300"
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                <span className="text-[11px] font-semibold">{item.name}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 }
-

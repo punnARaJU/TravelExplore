@@ -61,6 +61,7 @@ export default function JourneyTimeline({ journey, stops }) {
   });
 
   // Destination
+  const lastDepart = events[events.length - 1]?.departTime ?? events[events.length - 1]?.time;
   events.push({
     type: 'end',
     label: journey.destination,

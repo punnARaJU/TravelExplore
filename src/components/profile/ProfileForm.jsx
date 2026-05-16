@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Upload, User, CreditCard, Phone, MapPin, AlertCircle, Loader2 } from "lucide-react";
-import { travelExplore } from "@/api/travelExploreClient";
+import { base44 } from "@/api/travelExploreClient";
 import { motion } from "framer-motion";
 
 export default function ProfileForm({ existingProfile, onSave }) {
@@ -26,7 +26,7 @@ export default function ProfileForm({ existingProfile, onSave }) {
     if (!file) return;
     
     setUploading(true);
-    const { file_url } = await travelExplore.integrations.Core.UploadFile({ file });
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
     setFormData(prev => ({ ...prev, id_proof_url: file_url }));
     setUploading(false);
   };

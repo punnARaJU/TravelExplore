@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bell } from 'lucide-react';
-import { travelExplore } from '@/api/travelExploreClient';
+import { base44 } from '@/api/travelExploreClient';
 import { useQuery } from '@tanstack/react-query';
 import { isWithinInterval, addMinutes, parseISO } from 'date-fns';
 import NotificationPanel from './NotificationPanel';
@@ -13,29 +13,29 @@ export default function NotificationBell() {
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
-    queryFn: () => travelExplore.auth.me()
+    queryFn: () => base44.auth.me()
   });
 
   const { data: journeys = [] } = useQuery({
     queryKey: ['journeys'],
-    queryFn: () => travelExplore.entities.Journey.list('-created_date'),
+    queryFn: () => base44.entities.Journey.list('-created_date'),
     refetchInterval: 60000
   });
 
   const { data: prefs = [] } = useQuery({
     queryKey: ['notifPrefs'],
-    queryFn: () => travelExplore.entities.NotificationPreference.list()
+    queryFn: () => base44.entities.NotificationPreference.list()
   });
 
   const { data: allExpenses = [] } = useQuery({
     queryKey: ['allExpenses'],
-    queryFn: () => travelExplore.entities.Expense.list(),
+    queryFn: () => base44.entities.Expense.list(),
     refetchInterval: 60000
   });
 
   const { data: notifications = [] } = useQuery({
     queryKey: ['notifications', user?.email],
-    queryFn: () => travelExplore.entities.Notification.filter({ user_email: user?.email }),
+    queryFn: () => base44.entities.Notification.filter({ user_email: user?.email }),
     enabled: !!user?.email,
     refetchInterval: 60000
   });
