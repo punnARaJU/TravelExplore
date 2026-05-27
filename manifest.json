@@ -1,6 +1,6 @@
 {
-  "name": "Travel Explore v2",
-  "short_name": "TravelExplore",
+  "name": "TravelBag",
+  "short_name": "TravelBag",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

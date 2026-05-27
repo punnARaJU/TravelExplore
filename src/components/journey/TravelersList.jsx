@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Users, UserPlus, Trash2, Loader2, Upload, CreditCard, Phone, User, Star, Eye } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/travelExploreClient";
+import { uploadFile } from "@/api/integrations";
 
 export default function TravelersList({ travelers, onAddTraveler, onDeleteTraveler }) {
   const [showForm, setShowForm] = useState(false);
@@ -32,7 +32,7 @@ export default function TravelersList({ travelers, onAddTraveler, onDeleteTravel
     if (!file) return;
     
     setUploading(true);
-    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    const { file_url } = await uploadFile(file);
     setNewTraveler(prev => ({ ...prev, id_proof_url: file_url }));
     setUploading(false);
   };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from "@/api/travelExploreClient";
+import { invokeLLM } from "@/api/integrations";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,7 +36,7 @@ export default function PreTripChecklist({ journey, journeyId }) {
     setSelected(new Set());
     setAdded(false);
 
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await invokeLLM({
       prompt: `Generate a smart pre-trip checklist for a traveler going from "${journey.starting_point}" to "${journey.destination}" using ${journey.transport_mode || 'transport'}.
       
       Consider: destination country/region, typical climate, transport mode requirements, and common traveler needs.

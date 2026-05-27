@@ -55,6 +55,13 @@ export default [
         { ignore: ["cmdk-input-wrapper", "toast-close"] },
       ],
       "react-hooks/rules-of-hooks": "error",
+      "no-restricted-syntax": [
+        "error",
+        {
+          "selector": "MemberExpression[object.property.name='Core'][object.object.property.name='integrations'][object.object.object.name='base44']",
+          "message": "Use uploadFile() or invokeLLM() from '@/api/integrations' instead of direct base44.integrations.Core access."
+        }
+      ]
     },
   },
 ];

@@ -92,7 +92,7 @@ function buildOfflineHTML(journey, stops, accommodations) {
 </head>
 <body>
   <div class="header">
-    <div class="subtitle">✈️ TravelTrack – Offline Journey Guide</div>
+    <div class="subtitle">TravelBag - Offline Journey Guide</div>
     <h1>${journey.title}</h1>
     <div class="route-line">
       <div class="dot"></div>
@@ -130,7 +130,7 @@ function buildOfflineHTML(journey, stops, accommodations) {
   </div>
 
   <div class="footer">
-    Downloaded on ${format(new Date(), 'MMMM d, yyyy')} &bull; TravelTrack Offline Guide &bull; For offline navigation use only
+    Downloaded on ${format(new Date(), 'MMMM d, yyyy')} &bull; TravelBag Offline Guide &bull; For offline navigation use only
   </div>
 </body>
 </html>`;

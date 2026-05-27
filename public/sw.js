@@ -1,5 +1,5 @@
-// TravelTrack Service Worker — offline shell caching
-const CACHE = 'traveltrack-v1';
+// TravelBag Service Worker - offline shell caching
+const CACHE = 'travelBag-v1';
 const SHELL = ['/', '/index.html'];
 
 self.addEventListener('install', (e) => {

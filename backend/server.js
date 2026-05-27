@@ -1,16 +1,18 @@
-const express = require('express');
-const cors = require('cors');
+const { createApp } = require('./src/app');
+const { config } = require('./src/config/env');
+const { connectDB } = require('./src/db/mongoose');
 
-const app = express();
+async function startServer() {
+  await connectDB();
 
-app.use(cors());
-app.use(express.json());
+  const app = createApp();
 
-app.get('/api/test', (_req, res) => {
-  res.json({ message: 'Backend is working' });
-});
+  app.listen(config.port, () => {
+    console.log(`Server running on port ${config.port}`);
+  });
+}
 
-const PORT = 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+startServer().catch((error) => {
+  console.error('Failed to start server', error);
+  process.exit(1);
 });

@@ -265,7 +265,7 @@ export default function Home() {
       {/* Footer accent */}
       <div className="h-px bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent mx-8" />
       <div className="py-8 text-center text-slate-700 text-sm font-medium">
-        TravelTrack © 2026 · Plan. Explore. Remember.
+        TravelBag © 2026 · Plan. Explore. Remember.
       </div>
 
       <JourneyForm

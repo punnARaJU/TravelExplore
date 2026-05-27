@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from "@/api/travelExploreClient";
+import { uploadFile, invokeLLM } from "@/api/integrations";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,7 +79,7 @@ export default function PhotoGallery({ journeyId, stops = [], accommodations = [
 
       // AI match to stops
       const stopNames = stops.map(s => s.location_name).join(', ');
-      const result = await base44.integrations.Core.InvokeLLM({
+      const result = await invokeLLM({
         prompt: `The user is currently at: "${detectedPlace}". 
 Journey stops are: ${stopNames}.
 Does the user's location match any of these stops closely? 
@@ -119,7 +120,7 @@ Reply with JSON: { "matched": true/false, "stop_name": "exact stop name or null"
   const handleUpload = async () => {
     setUploading(true);
     for (const file of pendingFiles) {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await uploadFile(file);
       await addPhotoMutation.mutateAsync({
         photo_url: file_url,
         caption: pendingFiles.length === 1 ? photoMeta.caption : '',

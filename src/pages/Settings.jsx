@@ -34,7 +34,7 @@ export default function Settings() {
     localStorage.setItem('compactView', compactView);
   }, [compactView]);
 
-  const handleLogout = () => base44.auth.logout();
+  const handleLogout = () => base44.auth.logout('/Login');
 
   const Section = ({ title, children }) => (
     <div className="mb-6">
@@ -115,7 +115,7 @@ export default function Settings() {
             <Row
               icon={Info}
               label="App Version"
-              description="TravelTrack v1.0.0"
+              description="TravelBag v1.0.0"
             />
           </Section>
 

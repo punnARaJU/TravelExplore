@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/travelExploreClient';
 import { Eye, EyeOff, Mail, Lock, User, Compass, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
 import ParticleField from '../components/3d/ParticleField';
 
 const PERKS = [
-  { emoji: '🌍', text: 'Track unlimited journeys' },
-  { emoji: '🤖', text: 'AI-powered itineraries' },
-  { emoji: '💰', text: 'Smart budget tracking' },
-  { emoji: '📸', text: 'Photo memories gallery' },
+  { marker: '01', text: 'Track unlimited journeys' },
+  { marker: '02', text: 'AI-powered itineraries' },
+  { marker: '03', text: 'Smart budget tracking' },
+  { marker: '04', text: 'Photo memories gallery' },
 ];
 
 export default function Register() {
@@ -20,12 +21,24 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.full_name) { setError('Please enter your full name.'); return; }
     if (form.password !== form.confirm) { setError('Passwords do not match.'); return; }
     if (form.password.length < 6) { setError('Password must be at least 6 characters.'); return; }
     setLoading(true);
     setError('');
     try {
-      await base44.auth.register(form.email, form.password, form.full_name);
+      const user = await base44.auth.signUpWithEmail(form.email, form.password, {
+        full_name: form.full_name,
+      });
+      // Store a starter profile; travelers can complete ID details later.
+      await base44.entities.UserProfile.create({
+        user_id: user.uid,
+        uid: user.uid,
+        full_name: form.full_name,
+        email: form.email,
+        created_by: user.email || form.email,
+        created_date: new Date().toISOString()
+      });
       window.location.href = '/';
     } catch (err) {
       setError(err.message || 'Failed to create account. Please try again.');
@@ -62,7 +75,7 @@ export default function Register() {
             <span className="text-emerald-400">for free</span>
           </h2>
           <p className="text-slate-400 mb-8 text-sm leading-relaxed">
-            Join thousands of travelers who use TravelTrack to plan, track, and relive their adventures.
+            Join thousands of travelers who use TravelBag to plan, track, and relive their adventures.
           </p>
 
           <div className="space-y-4">
@@ -76,7 +89,7 @@ export default function Register() {
               >
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
                   style={{ background: 'rgba(52,211,153,0.1)', border: '1px solid rgba(52,211,153,0.2)' }}>
-                  {perk.emoji}
+                  {perk.marker}
                 </div>
                 <span className="text-slate-300 font-medium">{perk.text}</span>
               </motion.div>
@@ -99,7 +112,7 @@ export default function Register() {
               boxShadow: '0 25px 80px rgba(0,0,0,0.5)',
             }}
           >
-            <h1 className="text-2xl font-black text-white mb-1">Create your account 🚀</h1>
+            <h1 className="text-2xl font-black text-white mb-1">Create your account</h1>
             <p className="text-slate-400 text-sm mb-7">Free forever. No credit card required.</p>
 
             {error && (
@@ -108,7 +121,7 @@ export default function Register() {
                 animate={{ opacity: 1, y: 0 }}
                 className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm"
               >
-                ⚠️ {error}
+                ! {error}
               </motion.div>
             )}
 
@@ -199,7 +212,7 @@ export default function Register() {
 
             <p className="text-center text-slate-500 text-sm mt-6">
               Already have an account?{' '}
-              <a href="/Login" className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Sign in</a>
+              <Link to="/Login" className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Sign in</Link>
             </p>
           </div>
         </motion.div>
@@ -207,3 +220,4 @@ export default function Register() {
     </div>
   );
 }
+

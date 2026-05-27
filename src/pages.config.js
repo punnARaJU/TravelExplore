@@ -52,6 +52,10 @@ import JourneyDetails from './pages/JourneyDetails';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import MapExplorer from './pages/MapExplorer';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import __Layout from './Layout.jsx';
 
 
@@ -61,6 +65,10 @@ export const PAGES = {
     "Profile": Profile,
     "Settings": Settings,
     "MapExplorer": MapExplorer,
+    "Login": Login,
+    "Register": Register,
+    "ForgotPassword": ForgotPassword,
+    "ResetPassword": ResetPassword,
 }
 
 export const pagesConfig = {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from "@/api/travelExploreClient";
+import { invokeLLM } from "@/api/integrations";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -45,7 +45,7 @@ export default function ItineraryGenerator({ journey }) {
 
     const interestLabels = INTERESTS.filter(i => selectedInterests.includes(i.id)).map(i => i.label.split(' ').slice(1).join(' '));
 
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await invokeLLM({
       prompt: `Create a detailed ${days}-day travel itinerary for a trip from ${journey.starting_point} to ${journey.destination}.
       
       Travel interests: ${interestLabels.join(', ')}.

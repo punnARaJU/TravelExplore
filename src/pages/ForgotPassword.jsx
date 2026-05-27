@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/travelExploreClient';
 import { Mail, ArrowRight, Loader2, ArrowLeft, CheckCircle2, Compass } from 'lucide-react';
@@ -119,9 +120,9 @@ export default function ForgotPassword() {
           )}
 
           <div className="mt-6 pt-5 border-t border-white/5 text-center">
-            <a href="/Login" className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-300 text-sm font-medium transition-colors">
+            <Link to="/Login" className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-300 text-sm font-medium transition-colors">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In
-            </a>
+            </Link>
           </div>
         </div>
       </motion.div>

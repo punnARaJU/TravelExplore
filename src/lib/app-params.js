@@ -6,6 +6,15 @@ const toSnakeCase = (str) => {
 	return str.replace(/([A-Z])/g, '_$1').toLowerCase();
 }
 
+const getEnvFallback = (...keys) => {
+	for (const key of keys) {
+		if (import.meta.env[key]) {
+			return import.meta.env[key];
+		}
+	}
+	return undefined;
+}
+
 const getAppParamValue = (paramName, { defaultValue = undefined, removeFromUrl = false } = {}) => {
 	if (isNode) {
 		return defaultValue;
@@ -40,11 +49,23 @@ const getAppParams = () => {
 		storage.removeItem('token');
 	}
 	return {
-		appId: getAppParamValue("app_id", { defaultValue: import.meta.env.VITE_BASE44_APP_ID }),
+		appId: getAppParamValue("app_id", { defaultValue: getEnvFallback(
+			'VITE_BASE44_APP_ID',
+			'VITE_TRAVEL_EXPLORE_APP_ID',
+			'VITE_APP_ID'
+		) }),
 		token: getAppParamValue("access_token", { removeFromUrl: true }),
 		fromUrl: getAppParamValue("from_url", { defaultValue: window.location.href }),
-		functionsVersion: getAppParamValue("functions_version", { defaultValue: import.meta.env.VITE_BASE44_FUNCTIONS_VERSION }),
-		appBaseUrl: getAppParamValue("app_base_url", { defaultValue: import.meta.env.VITE_BASE44_APP_BASE_URL }),
+		functionsVersion: getAppParamValue("functions_version", { defaultValue: getEnvFallback(
+			'VITE_BASE44_FUNCTIONS_VERSION',
+			'VITE_TRAVEL_EXPLORE_FUNCTIONS_VERSION',
+			'VITE_FUNCTIONS_VERSION'
+		) }),
+		appBaseUrl: getAppParamValue("app_base_url", { defaultValue: getEnvFallback(
+			'VITE_BASE44_APP_BASE_URL',
+			'VITE_TRAVEL_EXPLORE_APP_BASE_URL',
+			'VITE_APP_BASE_URL'
+		) }),
 	}
 }
 

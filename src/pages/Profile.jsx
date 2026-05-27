@@ -70,7 +70,7 @@ export default function Profile() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => base44.auth.logout()}
+              onClick={() => base44.auth.logout('/Login')}
               className="ml-auto text-white hover:bg-white/20 border border-white/30"
             >
               <LogOut className="h-4 w-4 mr-2" />
@@ -143,7 +143,7 @@ export default function Profile() {
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 className="bg-red-500 hover:bg-red-600"
-                onClick={() => base44.auth.logout()}
+                onClick={() => base44.auth.logout('/Login')}
               >
                 Delete My Account
               </AlertDialogAction>

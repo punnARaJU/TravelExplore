@@ -91,7 +91,7 @@ export default function JourneyPublic() {
             <div className="p-1.5 rounded-lg bg-white/20 backdrop-blur-sm">
               <Compass className="h-5 w-5" />
             </div>
-            <span className="font-bold text-lg">TravelTrack</span>
+            <span className="font-bold text-lg">TravelBag</span>
           </Link>
 
           <div className="flex flex-wrap items-start gap-4">
@@ -209,7 +209,7 @@ export default function JourneyPublic() {
         )}
 
         <p className="text-center text-xs text-slate-400 py-4">
-          Shared via <span className="font-semibold text-emerald-600">TravelTrack</span>
+          Shared via <span className="font-semibold text-emerald-600">TravelBag</span>
         </p>
       </div>
     </div>

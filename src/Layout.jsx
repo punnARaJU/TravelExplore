@@ -1,12 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Compass, User, Home, Moon, Sun, Search, Settings, Camera, Globe } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/travelExploreClient";
+import { Compass, User, Home, Moon, Sun, Search, Settings, Camera, Globe, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import SearchOverlay from "./components/SearchOverlay";
 import NotificationBell from "./components/notifications/NotificationBell";
+import { useAuth } from "@/lib/AuthContext";
 
 // Haptic feedback helper (works on iOS/Android via Vibration API)
 const haptic = (style = 'light') => {
@@ -23,6 +22,15 @@ export default function Layout({ children, currentPageName }) {
   const mainRef = useRef(null);
   const prevPageRef = useRef(currentPageName);
   const [scrolled, setScrolled] = useState(false);
+  const { user, isAuthenticated, logout } = useAuth();
+
+  const handleSignOut = async () => {
+    try {
+      await logout(true);
+    } catch (err) {
+      console.error('Sign out failed:', err);
+    }
+  };
 
   useEffect(() => {
     const el = mainRef.current;
@@ -48,11 +56,6 @@ export default function Layout({ children, currentPageName }) {
     el.addEventListener('scroll', onScroll);
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
-
-  const { data: user } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me()
-  });
 
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -115,7 +118,7 @@ export default function Layout({ children, currentPageName }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <Link to={createPageUrl('Home')} className="flex items-center gap-3 group">
+            <Link to={createPageUrl(isAuthenticated ? 'Home' : 'Login')} className="flex items-center gap-3 group">
               <div
                 className="w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
                 style={{
@@ -126,61 +129,84 @@ export default function Layout({ children, currentPageName }) {
                 <Compass className="h-5 w-5 text-white" />
               </div>
               <span className="font-black text-xl text-white tracking-tight">
-                Travel<span className="text-emerald-400">Track</span>
+                Travel<span className="text-emerald-400">Bag</span>
               </span>
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden sm:flex items-center gap-1 bg-white/5 rounded-2xl p-1 border border-white/10">
-              {navItems.map((item) => (
-                <Link
-                  key={item.page}
-                  to={createPageUrl(item.page)}
-                  className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                    isActive(item.page)
-                      ? 'text-white'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {isActive(item.page) && (
-                    <motion.div
-                      layoutId="activeNav"
-                      className="absolute inset-0 rounded-xl"
-                      style={{ background: 'linear-gradient(135deg, #059669, #0d9488)' }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  <item.icon className="h-4 w-4 relative z-10" />
-                  <span className="relative z-10">{item.name}</span>
-                </Link>
-              ))}
-            </div>
+            {isAuthenticated && (
+              <div className="hidden sm:flex items-center gap-1 bg-white/5 rounded-2xl p-1 border border-white/10">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.page}
+                    to={createPageUrl(item.page)}
+                    className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                      isActive(item.page)
+                        ? 'text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {isActive(item.page) && (
+                      <motion.div
+                        layoutId="activeNav"
+                        className="absolute inset-0 rounded-xl"
+                        style={{ background: 'linear-gradient(135deg, #059669, #0d9488)' }}
+                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      />
+                    )}
+                    <item.icon className="h-4 w-4 relative z-10" />
+                    <span className="relative z-10">{item.name}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
 
             {/* Right actions */}
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-all"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-              <NotificationBell />
+              {isAuthenticated && (
+                <>
+                  <button
+                    onClick={() => setSearchOpen(true)}
+                    className="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-all"
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
+                  <NotificationBell />
+                </>
+              )}
               <button
                 onClick={() => setDarkMode(d => !d)}
                 className="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-all"
               >
                 {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
-              {user && (
+              {user ? (
+                <>
+                  <Link
+                    to={createPageUrl('Profile')}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-sm hover:scale-110 transition-transform"
+                    style={{
+                      background: 'linear-gradient(135deg, #34d399, #0d9488)',
+                      boxShadow: '0 4px 15px rgba(52,211,153,0.35)',
+                    }}
+                  >
+                    {user.full_name?.[0]?.toUpperCase() || 'U'}
+                  </Link>
+                  <button
+                    onClick={handleSignOut}
+                    className="p-2.5 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
+                    title="Sign out"
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </button>
+                </>
+              ) : (
                 <Link
-                  to={createPageUrl('Profile')}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-sm hover:scale-110 transition-transform"
-                  style={{
-                    background: 'linear-gradient(135deg, #34d399, #0d9488)',
-                    boxShadow: '0 4px 15px rgba(52,211,153,0.35)',
-                  }}
+                  to={createPageUrl('Login')}
+                  className="px-3 py-1.5 rounded-lg text-sm font-semibold text-white transition-all hover:scale-105"
+                  style={{ background: 'linear-gradient(135deg, #059669, #0d9488)' }}
                 >
-                  {user.full_name?.[0]?.toUpperCase() || 'U'}
+                  Sign In
                 </Link>
               )}
             </div>
@@ -189,50 +215,52 @@ export default function Layout({ children, currentPageName }) {
       </nav>
 
       {/* Mobile Bottom Nav */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-50 sm:hidden select-none"
-        style={{
-          paddingBottom: 'env(safe-area-inset-bottom)',
-          background: 'rgba(2,6,23,0.92)',
-          backdropFilter: 'blur(20px)',
-          borderTop: '1px solid rgba(52,211,153,0.1)',
-        }}
-      >
-        <div className="flex items-center justify-around py-2">
-          {navItems.map((item) => (
-            <Link
-              key={item.page}
-              to={createPageUrl(item.page)}
-              onClick={() => haptic('light')}
-              className="relative flex flex-col items-center gap-1 px-3 py-2 transition-all min-w-[52px]"
-            >
-              {isActive(item.page) && (
-                <motion.div
-                  layoutId="activeMobileNav"
-                  className="absolute inset-0 rounded-xl"
-                  style={{ background: 'rgba(5,150,105,0.2)' }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                />
-              )}
-              <motion.div
-                animate={isActive(item.page) ? { scale: 1.15, y: -1 } : { scale: 1, y: 0 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                className="relative z-10"
+      {isAuthenticated && (
+        <nav
+          className="fixed bottom-0 left-0 right-0 z-50 sm:hidden select-none"
+          style={{
+            paddingBottom: 'env(safe-area-inset-bottom)',
+            background: 'rgba(2,6,23,0.92)',
+            backdropFilter: 'blur(20px)',
+            borderTop: '1px solid rgba(52,211,153,0.1)',
+          }}
+        >
+          <div className="flex items-center justify-around py-2">
+            {navItems.map((item) => (
+              <Link
+                key={item.page}
+                to={createPageUrl(item.page)}
+                onClick={() => haptic('light')}
+                className="relative flex flex-col items-center gap-1 px-3 py-2 transition-all min-w-[52px]"
               >
-                <item.icon className={`h-5 w-5 transition-colors ${isActive(item.page) ? 'text-emerald-400' : 'text-slate-500'}`} />
-              </motion.div>
-              <span className={`text-[10px] font-semibold relative z-10 transition-colors ${isActive(item.page) ? 'text-emerald-400' : 'text-slate-600'}`}>{item.name}</span>
-            </Link>
-          ))}
-          <button
-            onClick={() => { haptic('light'); setSearchOpen(true); }}
-            className="flex flex-col items-center gap-1 px-3 py-2 text-slate-500 transition-colors min-w-[52px]"
-          >
-            <Search className="h-5 w-5" />
-            <span className="text-[10px] font-semibold">Search</span>
-          </button>
-        </div>
-      </nav>
+                {isActive(item.page) && (
+                  <motion.div
+                    layoutId="activeMobileNav"
+                    className="absolute inset-0 rounded-xl"
+                    style={{ background: 'rgba(5,150,105,0.2)' }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <motion.div
+                  animate={isActive(item.page) ? { scale: 1.15, y: -1 } : { scale: 1, y: 0 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                  className="relative z-10"
+                >
+                  <item.icon className={`h-5 w-5 transition-colors ${isActive(item.page) ? 'text-emerald-400' : 'text-slate-500'}`} />
+                </motion.div>
+                <span className={`text-[10px] font-semibold relative z-10 transition-colors ${isActive(item.page) ? 'text-emerald-400' : 'text-slate-600'}`}>{item.name}</span>
+              </Link>
+            ))}
+            <button
+              onClick={() => { haptic('light'); setSearchOpen(true); }}
+              className="flex flex-col items-center gap-1 px-3 py-2 text-slate-500 transition-colors min-w-[52px]"
+            >
+              <Search className="h-5 w-5" />
+              <span className="text-[10px] font-semibold">Search</span>
+            </button>
+          </div>
+        </nav>
+      )}
 
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
 
@@ -243,7 +271,9 @@ export default function Layout({ children, currentPageName }) {
         style={{
           paddingTop: `calc(4rem + env(safe-area-inset-top))`,
           height: '100dvh',
-          paddingBottom: 'calc(4rem + env(safe-area-inset-bottom))',
+          paddingBottom: isAuthenticated
+            ? 'calc(4rem + env(safe-area-inset-bottom))'
+            : 'env(safe-area-inset-bottom)',
           paddingLeft: 'env(safe-area-inset-left)',
           paddingRight: 'env(safe-area-inset-right)',
         }}

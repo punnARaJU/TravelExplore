@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, MapPin, Loader2, Camera, Utensils, Landmark, ShoppingBag, Trees } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/travelExploreClient";
+import { invokeLLM } from "@/api/integrations";
 
 const categoryIcons = {
   landmark: Landmark,
@@ -21,7 +21,7 @@ export default function TouristSuggestions({ destination, startingPoint }) {
 
   const fetchSuggestions = async () => {
     setLoading(true);
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await invokeLLM({
       prompt: `I am traveling from "${startingPoint}" to "${destination}". 
       Please suggest the top 6 must-visit tourist places and attractions at or near "${destination}".
       For each place, provide:
